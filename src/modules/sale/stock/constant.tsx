@@ -201,15 +201,16 @@ export const createStockData = (
   onEditStock: Function,
   onDeleteStock: Function,
   onViewStock: Function,
-  convertedFrom?: string
+  convertedFrom?: string,
+  language: any = {}
 ) => {
   let action = (
     <div style={{ float: 'right' }}>
       {device === 'mobile' ? (
         privilege?.brand?.detail && (
           <MenuDialog label={<ViewButton />}>
-            <MenuItem component='div'>Edit</MenuItem>
-            <MenuItem component='div'>Delete</MenuItem>
+            {privilege?.brand?.update && <MenuItem component='div' onClick={() => onEditStock(id)}>{language['EDIT'] || 'Edit'}</MenuItem>}
+            {privilege?.brand?.delete && <MenuItem component='div' onClick={() => onDeleteStock(id)}>{language['DELETE'] || 'Delete'}</MenuItem>}
             {/* <MenuItem component='div'>View</MenuItem> */}
           </MenuDialog>
         )
@@ -268,7 +269,7 @@ export const createStockData = (
     cost: convertedFrom ? (
       <>
         {currencyFormat(cost, currency)}
-        <div style={{ fontSize: 11, color: theme.text.quaternary }}>from {convertedFrom}</div>
+        <div style={{ fontSize: 11, color: theme.text.quaternary }}>{language['FROM'] || 'From'} {convertedFrom}</div>
       </>
     ) : currencyFormat(cost, currency),
     currency,

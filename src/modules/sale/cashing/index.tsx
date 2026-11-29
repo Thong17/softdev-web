@@ -10,7 +10,10 @@ import { getInfoStore, selectInfoStore } from 'modules/organize/store/redux'
 import { useEffect, useRef, useState } from 'react'
 import PriceChangeRoundedIcon from '@mui/icons-material/PriceChangeRounded'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
-import { IconButton } from '@mui/material'
+import { IconButton, Tooltip } from '@mui/material'
+import CropFreeIcon from '@mui/icons-material/CropFree'
+import { QrScanDialog } from 'components/shared/dialog/QrScanDialog'
+import useLanguage from 'hooks/useLanguage'
 import useTheme from 'hooks/useTheme'
 import { ProductForm } from './ProductForm'
 import { DrawerForm } from './DrawerForm'
@@ -42,12 +45,15 @@ const toTransactionItem = (data): ITransactionItem => ({
 export const Cashing = () => {
   const { user } = useAuth()
   const { notify } = useNotify()
+  const { language } = useLanguage()
   const { device } = useWeb()
   const dispatch = useAppDispatch()
   const { data: listCode } = useAppSelector(selectListCodeProduct)
   const { data: preview } = useAppSelector(selectInfoStore)
   const [paymentId, setPaymentId] = useState(null)
   const [disableProduct, setDisableProduct] = useState(false)
+  // Camera scanner (header button)
+  const [scanOpen, setScanOpen] = useState(false)
   // The checked-out sale; the cart is covered until Clear
   const [completed, setCompleted] = useState<ICompletedSale | null>(null)
   const [productDialog, setProductDialog] = useState<any>({
@@ -196,7 +202,7 @@ export const Cashing = () => {
     }))
   }
 
-  const handleScanProduct = (code) => {
+  const handleScanProduct = (code, fromCamera = false) => {
     const scannedStock = listCode.find((item: any) => item.stockCodes.includes(code))
     if (scannedStock) {
       Axios({
@@ -229,8 +235,12 @@ export const Cashing = () => {
       return
     }
     
-    const scannedProduct = listCode.find((item: any) => item.code === code)    
-    if (!scannedProduct) return
+    const scannedProduct = listCode.find((item: any) => item.code === code)
+    if (!scannedProduct) {
+      // The USB scanner also types into other fields, so only a camera scan says so
+      if (fromCamera) notify(`${language['NO_PRODUCT_WITH_CODE'] || 'No product with this code'}: ${code}`, 'error')
+      return
+    }
     setProductDialog({ ...productDialog, productId: scannedProduct._id })
   }
 
@@ -250,6 +260,15 @@ export const Cashing = () => {
   return (
     <Container>
       <BarcodeReader onScan={handleScanProduct} onError={() => {}} />
+      <QrScanDialog
+        open={scanOpen}
+        mode='code'
+        onScan={(text) => {
+          setScanOpen(false)
+          handleScanProduct(text.trim(), true)
+        }}
+        onClose={() => setScanOpen(false)}
+      />
       <ProductForm
         dialog={productDialog}
         setDialog={setProductDialog}
@@ -294,6 +313,24 @@ export const Cashing = () => {
             overlay={completed && <PaidOverlay sale={completed} onClear={handleClearPayment} />}
             actions={
               <>
+                {/* Scan a product or stock code with the camera, like the
+                    barcode scanner does */}
+                <Tooltip title={language['SCAN_CODE'] || 'Scan Barcode / QR'}>
+                  <span>
+                    <IconButton
+                      disabled={disableProduct}
+                      onClick={() => setScanOpen(true)}
+                      style={{
+                        color: disableProduct ? theme.text.quaternary : theme.color.info,
+                        width: 30,
+                        height: 30,
+                        marginRight: 10,
+                      }}
+                    >
+                      <CropFreeIcon style={{ fontSize: 22 }} />
+                    </IconButton>
+                  </span>
+                </Tooltip>
                 <IconButton
                   onClick={() =>
                     setDrawerDialog({ ...drawerDialog, open: true })

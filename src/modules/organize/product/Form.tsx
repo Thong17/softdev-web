@@ -21,7 +21,8 @@ import { getListBrand, selectListBrand } from '../brand/redux'
 import useLanguage from 'hooks/useLanguage'
 import { currencyOptions } from 'constants/variables'
 import { CurrencyField } from 'components/shared/form/CurrencyField'
-import CropFreeIcon from '@mui/icons-material/CropFree'
+import { ScanIcon } from 'components/shared/form/ScanIcon'
+import { QrScanDialog } from 'components/shared/dialog/QrScanDialog'
 import { getListProduct } from './redux'
 import { useNavigate } from 'react-router-dom'
 import useUnsavedChanges from 'hooks/useUnsavedChanges'
@@ -198,6 +199,8 @@ const ProductForm = ({ defaultValues, id }: any) => {
 
   // A photo from the camera is added like a chosen file
   const [cameraOpen, setCameraOpen] = useState(false)
+  // Camera scan into Code (barcode or QR)
+  const [scanOpen, setScanOpen] = useState(false)
   const handleCapture = (file: File) => {
     setCameraOpen(false)
     uploadImages([file])
@@ -385,9 +388,19 @@ const ProductForm = ({ defaultValues, id }: any) => {
           <TextField
             type='text'
             label={language['CODE']}
-            icon={<CropFreeIcon fontSize='small' />}
+            icon={<ScanIcon onClick={() => setScanOpen(true)} />}
             err={errors?.code?.message}
             {...register('code')}
+          />
+          {/* Opens over the page (the dialog renders in a portal) */}
+          <QrScanDialog
+            open={scanOpen}
+            mode='code'
+            onScan={(text) => {
+              setValue('code', text.trim(), { shouldDirty: true, shouldValidate: true })
+              setScanOpen(false)
+            }}
+            onClose={() => setScanOpen(false)}
           />
         </div>
         <div style={{ gridArea: 'profile' }}>

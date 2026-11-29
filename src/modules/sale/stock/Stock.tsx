@@ -38,6 +38,7 @@ import { SelectTab } from 'components/shared/form/SelectTab'
 import Button from 'components/shared/Button'
 
 const Header = ({ stages, icon, styled, onClickAdd, onClickConvert, onClickHistory }) => {
+  const { language } = useLanguage()
   return (
     <>
       <Breadcrumb stages={stages} title={icon} />
@@ -52,7 +53,7 @@ const Header = ({ stages, icon, styled, onClickAdd, onClickConvert, onClickHisto
             styled={styled}
             onClick={() => onClickHistory()}
           >
-            History
+            {language['HISTORY']}
           </CustomButton>
         )}
         {onClickConvert && (
@@ -65,7 +66,7 @@ const Header = ({ stages, icon, styled, onClickAdd, onClickConvert, onClickHisto
             styled={styled}
             onClick={() => onClickConvert()}
           >
-            Convert
+            {language['CONVERT']}
           </CustomButton>
         )}
         <CustomButton
@@ -77,7 +78,7 @@ const Header = ({ stages, icon, styled, onClickAdd, onClickConvert, onClickHisto
           styled={styled}
           onClick={() => onClickAdd()}
         >
-          Add Stock
+          {language['ADD_STOCK']}
         </CustomButton>
       </div>
     </>
@@ -92,7 +93,7 @@ const conversionColumnData: ITableColumn<ConversionColumn>[] = [
   { id: 'to', label: 'TO', minWidth: 140 },
   { id: 'quantity', label: 'CONVERTED' },
   { id: 'produced', label: 'PRODUCED' },
-  { id: 'unitCost', label: 'UNIT COST' },
+  { id: 'unitCost', label: 'UNIT_COST' },
   { id: 'createdBy', label: 'BY' },
 ]
 
@@ -100,14 +101,14 @@ declare type PriceColumn = 'date' | 'oldPrice' | 'newPrice' | 'cost' | 'source' 
 
 const priceColumnData: ITableColumn<PriceColumn>[] = [
   { id: 'date', label: 'DATE', minWidth: 130 },
-  { id: 'oldPrice', label: 'OLD PRICE' },
-  { id: 'newPrice', label: 'NEW PRICE' },
-  { id: 'cost', label: 'BATCH COST' },
-  { id: 'source', label: 'CHANGED WHEN' },
+  { id: 'oldPrice', label: 'OLD_PRICE' },
+  { id: 'newPrice', label: 'NEW_PRICE' },
+  { id: 'cost', label: 'BATCH_COST' },
+  { id: 'source', label: 'CHANGED_WHEN' },
   { id: 'createdBy', label: 'BY' },
 ]
 
-const priceSources = { STOCK_CREATE: 'Adding stock', STOCK_UPDATE: 'Editing stock', CONVERSION: 'Converting stock', STOCK_IMPORT: 'Importing stock' }
+const priceSources = { STOCK_CREATE: 'SOURCE_ADDING_STOCK', STOCK_UPDATE: 'SOURCE_EDITING_STOCK', CONVERSION: 'SOURCE_CONVERTING_STOCK', STOCK_IMPORT: 'SOURCE_IMPORTING_STOCK' }
 
 // Non-breaking spaces keep each history cell on one line
 const noWrap = (value) => String(value ?? '').replace(/ /g, ' ')
@@ -201,7 +202,7 @@ export const Stock = ({ section = 'sale' }: { section?: 'sale' | 'organize' }) =
     oldPrice: money(item.oldPrice, item.oldCurrency),
     newPrice: <b>{money(item.newPrice, item.newCurrency)}</b>,
     cost: money(item.cost, item.costCurrency),
-    source: noWrap(priceSources[item.source] || '--'),
+    source: noWrap(language[priceSources[item.source]] || '--'),
     createdBy: noWrap(item.createdBy?.username || '--'),
   }))
 
@@ -264,9 +265,9 @@ export const Stock = ({ section = 'sale' }: { section?: 'sale' | 'organize' }) =
   )
 
   const historyTabs = [
-    { label: tabLabel('Price Changes', priceRowData.length), value: 'price' },
-    { label: tabLabel('Conversions', conversionRowData.length), value: 'conversion' },
-    ...(user?.privilege?.product?.detail ? [{ label: 'Customer Prices', value: 'customer' }] : []),
+    { label: tabLabel(language['PRICE_CHANGES'], priceRowData.length), value: 'price' },
+    { label: tabLabel(language['CONVERSIONS'], conversionRowData.length), value: 'conversion' },
+    ...(user?.privilege?.product?.detail ? [{ label: language['CUSTOMER_PRICES'], value: 'customer' }] : []),
   ]
 
   const stockBreadcrumb = section === 'organize' ? [
@@ -392,7 +393,8 @@ export const Stock = ({ section = 'sale' }: { section?: 'sale' | 'organize' }) =
         handleEditStock,
         handleDeleteStock,
         handleViewStock,
-        stock.conversion?.fromProduct?.name?.[lang] || stock.conversion?.fromProduct?.name?.['English']
+        stock.conversion?.fromProduct?.name?.[lang] || stock.conversion?.fromProduct?.name?.['English'],
+        language
       )
     })
     setStockRowData(rowData)
@@ -439,7 +441,7 @@ export const Stock = ({ section = 'sale' }: { section?: 'sale' | 'organize' }) =
       }
     >
       <AlertDialog isOpen={historyDialog.open} handleClose={() => setHistoryDialog({ open: false })}>
-        <DialogTitle title='History' onClose={() => setHistoryDialog({ open: false })} />
+        <DialogTitle title={language['HISTORY']} onClose={() => setHistoryDialog({ open: false })} />
         {/* Fixed height so switching tabs doesn't resize the dialog; the tab
             content scrolls under the tabs */}
         <div style={{ width: width < 1024 ? '92vw' : '85vw', maxWidth: 1300, height: '70vh', padding: '0 20px 10px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 15 }}>
@@ -452,7 +454,7 @@ export const Stock = ({ section = 'sale' }: { section?: 'sale' | 'organize' }) =
           {historyTab === 'price' && (
             priceRowData.length
               ? <StickyTable columns={priceColumnData} rows={priceRowData} pagination={false} />
-              : <div style={{ color: theme.text.tertiary, textAlign: 'center', padding: 20 }}>No price changes yet. Set a New Price when adding or converting stock.</div>
+              : <div style={{ color: theme.text.tertiary, textAlign: 'center', padding: 20 }}>{language['NO_PRICE_CHANGES']}</div>
           )}
           {historyTab === 'conversion' && (
             conversionRowData.length
@@ -468,7 +470,7 @@ export const Stock = ({ section = 'sale' }: { section?: 'sale' | 'organize' }) =
                   }}
                 />
               )
-              : <div style={{ color: theme.text.tertiary, textAlign: 'center', padding: 20 }}>No conversions yet.</div>
+              : <div style={{ color: theme.text.tertiary, textAlign: 'center', padding: 20 }}>{language['NO_CONVERSIONS']}</div>
           )}
           {historyTab === 'customer' && id && (
             <PriceHistoryPanel product={{ _id: id, name: product?.name?.[lang] || product?.name?.['English'] }} />
@@ -540,20 +542,20 @@ export const Stock = ({ section = 'sale' }: { section?: 'sale' | 'organize' }) =
             }}
           >
             <span style={{ flex: 1, minWidth: 220, fontSize: 14 }}>
-              This product doesn't track stock, so selling it won't count down any stock added here.
+              {language['NOT_TRACKING_STOCK_NOTE']}
             </span>
             <Button
               loading={enablingStock}
               onClick={handleTrackStock}
               style={{ backgroundColor: `${theme.color.info}22`, color: theme.color.info }}
             >
-              Track stock
+              {language['TRACK_STOCK']}
             </Button>
             <Button
               onClick={() => navigate(`/organize/product/update/property/${id}`)}
               style={{ backgroundColor: `${theme.text.tertiary}22`, color: theme.text.secondary }}
             >
-              Skip to setup
+              {language['SKIP_TO_SETUP']}
             </Button>
           </div>
         )}

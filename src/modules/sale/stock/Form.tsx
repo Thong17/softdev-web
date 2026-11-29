@@ -23,6 +23,8 @@ import { getListProduct } from 'modules/organize/product/redux'
 import useAuth from 'hooks/useAuth'
 import { currencyFormat, timeFormat, responsiveGrid } from 'utils'
 import { HelperText } from './HelperText'
+import { QrScanDialog } from 'components/shared/dialog/QrScanDialog'
+import { ScanIcon } from 'components/shared/form/ScanIcon'
 
 export const Form = ({
   dialog,
@@ -57,6 +59,8 @@ export const Form = ({
   const [optionObj, setOptionObj] = useState(defaultValues?.options || {})
   const [color, setColor] = useState(defaultValues?.color)
   const [isLoading, setIsLoading] = useState(false);
+  // Camera scan into Code (barcode or QR)
+  const [scanOpen, setScanOpen] = useState(false)
   const colorValue = watch('color')
   const { user } = useAuth()
   // Changing the selling price is a product update
@@ -181,6 +185,15 @@ export const Form = ({
       keepMounted={keepMounted}
     >
       <DialogTitle title={language['STOCK_FORM']} onClose={handleCancelDialog} />
+      <QrScanDialog
+        open={scanOpen}
+        mode='code'
+        onScan={(text) => {
+          setValue('code', text.trim(), { shouldDirty: true, shouldValidate: true })
+          setScanOpen(false)
+        }}
+        onClose={() => setScanOpen(false)}
+      />
       <form
         {...trackChanges}
         style={{
@@ -241,6 +254,7 @@ export const Form = ({
           <TextField
             type='text'
             label={language['CODE']}
+            icon={<ScanIcon onClick={() => setScanOpen(true)} />}
             err={errors?.code?.message}
             {...register('code')}
           />
