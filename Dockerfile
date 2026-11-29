@@ -2,8 +2,8 @@ FROM node:24-alpine
 
 WORKDIR /app
 
-# Build arg
-ARG ENV_FILE=.env.stationary
+# Build arg: this branch's store (see .dockerignore)
+ARG ENV_FILE=.env.ramorn-stationery
 
 COPY package.json .
 COPY package-lock.json .

@@ -519,11 +519,6 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
               value={ratio}
               onChange={(event) => setRatio(event.target.value)}
             />
-            {!errors.ratio && (
-              <HelperText theme={theme}>
-                {fill(isMerge ? 'RATIO_MERGE_HINT' : 'RATIO_SPLIT_HINT', { n: ratioValue || 'N', from: productName(product), to: targetLabel })}
-              </HelperText>
-            )}
           </div>
           <div>
             <TextField

@@ -7,8 +7,11 @@ import useTheme from 'hooks/useTheme'
 import useWeb from 'hooks/useWeb'
 import useLanguage from 'hooks/useLanguage'
 import CameraswitchRoundedIcon from '@mui/icons-material/CameraswitchRounded'
+import { CircularProgress, IconButton, Tooltip } from '@mui/material'
 
 const READER_ID = 'qr-scan-reader'
+// The camera frame's height; the same for every camera
+const SCAN_FRAME_HEIGHT = 260
 
 // Scans a QR code with the camera, or from an image (e.g. a screenshot of a
 // customer's Telegram QR). Calls `onScan` with the text and closes.
@@ -144,16 +147,46 @@ export const QrScanDialog = ({ open, title, onScan, onClose, mode = 'qr' }: {
     <AlertDialog isOpen={open} handleClose={handleClose}>
       <DialogTitle title={title || (isCode ? t('SCAN_CODE', 'Scan Barcode / QR') : t('SCAN_QR_CODE', 'Scan QR Code'))} onClose={handleClose} />
       <div style={{ width: width < 1024 ? '86vw' : 420, padding: '0 20px 20px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {/* A fixed-height frame, so the dialog keeps its size whatever shape
+            each camera's picture is (a taller picture is cropped top and
+            bottom; the scan box stays in the middle). Squircle corners like
+            the rest of the app; iOS Safari can paint a video black inside a
+            rounded clipping box, so the frame gets its own layer and a mask,
+            which makes Safari clip the video properly. */}
         <div
-          id={READER_ID}
+          className='qr-reader'
           style={{
+            position: 'relative',
             width: '100%',
-            minHeight: cameraOn ? 0 : 120,
-            borderRadius: theme.radius.secondary,
+            height: SCAN_FRAME_HEIGHT,
             overflow: 'hidden',
+            borderRadius: theme.radius.secondary,
+            transform: 'translateZ(0)',
+            WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+            display: 'flex',
+            alignItems: 'center',
             backgroundColor: `${theme.text.secondary}11`,
           }}
-        />
+        >
+          <div
+            id={READER_ID}
+            style={{ width: '100%', opacity: cameraOn ? 1 : 0, transition: 'opacity 0.35s ease' }}
+          />
+          {/* While a camera starts (opening, or after Switch camera) */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'grid',
+              placeItems: 'center',
+              pointerEvents: 'none',
+              opacity: !cameraOn && !message ? 1 : 0,
+              transition: 'opacity 0.35s ease',
+            }}
+          >
+            <CircularProgress size={30} thickness={4} style={{ color: theme.color.info }} />
+          </div>
+        </div>
         <span style={{ fontSize: 13, color: message ? theme.color.error : theme.text.tertiary }}>
           {message || (isCode ? t('POINT_CAMERA_AT_CODE', 'Point the camera at the barcode or QR code.') : t('POINT_CAMERA_AT_QR', 'Point the camera at the QR code.'))}
         </span>
@@ -162,13 +195,15 @@ export const QrScanDialog = ({ open, title, onScan, onClose, mode = 'qr' }: {
           {/* Only when there's another camera to switch to; the scanner
               restarts with the next one */}
           {cameraOn && cameras.length > 1 && (
-            <Button
-              style={{ marginRight: 'auto', backgroundColor: `${theme.text.secondary}22`, color: theme.text.secondary }}
-              onClick={switchCamera}
-            >
-              <CameraswitchRoundedIcon style={{ fontSize: 18, marginRight: 5 }} />
-              {t('SWITCH_CAMERA', 'Switch camera')}
-            </Button>
+            <Tooltip title={t('SWITCH_CAMERA', 'Switch camera')}>
+              <IconButton
+                aria-label={t('SWITCH_CAMERA', 'Switch camera')}
+                onClick={switchCamera}
+                style={{ marginRight: 'auto', backgroundColor: `${theme.text.secondary}22`, color: theme.text.secondary, borderRadius: theme.radius.primary }}
+              >
+                <CameraswitchRoundedIcon style={{ fontSize: 20 }} />
+              </IconButton>
+            </Tooltip>
           )}
           <Button
             style={{ backgroundColor: `${theme.color.error}22`, color: theme.color.error }}

@@ -1,2 +1,6 @@
 node_modules
 build
+# Only this store's env file is sent to the build (its REACT_APP_* URLs are
+# compiled in); the other stores' files never reach the image
+.env*
+!.env.ramorn-stationery
