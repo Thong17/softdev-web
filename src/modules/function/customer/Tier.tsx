@@ -37,13 +37,13 @@ const newKey = () => Math.random().toString(36).slice(2)
 declare type TierColumn = 'icon' | 'color' | 'name' | 'minSpent' | 'discount' | 'customers' | 'action'
 
 const columnData: ITableColumn<TierColumn>[] = [
-  { id: 'icon', label: 'Icon', minWidth: 150 },
-  { id: 'color', label: 'Color', minWidth: 60 },
-  { id: 'name', label: 'Tier', minWidth: 160 },
-  { id: 'minSpent', label: 'Minimum Spend (USD)', minWidth: 150 },
-  { id: 'discount', label: 'Discount (%)', minWidth: 110 },
-  { id: 'customers', label: 'Customers', minWidth: 80 },
-  { id: 'action', label: 'Action', minWidth: 60, align: 'right' },
+  { id: 'icon', label: 'ICON', minWidth: 150 },
+  { id: 'color', label: 'COLOR', minWidth: 60 },
+  { id: 'name', label: 'TIER', minWidth: 160 },
+  { id: 'minSpent', label: 'MINIMUM_SPEND_USD', minWidth: 150 },
+  { id: 'discount', label: 'DISCOUNT_PERCENT', minWidth: 110 },
+  { id: 'customers', label: 'CUSTOMERS', minWidth: 80 },
+  { id: 'action', label: 'ACTION', minWidth: 60, align: 'right' },
 ]
 
 const PALETTE = ['#cd7f32', '#9ea7b3', '#e6b422', '#4fc3f7', '#ab47bc', '#ef5350']

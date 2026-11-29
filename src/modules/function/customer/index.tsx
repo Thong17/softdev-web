@@ -30,17 +30,17 @@ import Breadcrumbs from '../components/Breadcrumbs'
 declare type ColumnHeader = 'customer' | 'phone' | 'tier' | 'group' | 'location' | 'lastPurchaseAt' | 'invoiceCount' | 'recentSpent' | 'totalSpent' | 'balance' | 'action'
 
 const columnData: ITableColumn<ColumnHeader>[] = [
-  { id: 'customer', label: 'Customer', minWidth: 120 },
-  { id: 'phone', label: 'Phone', minWidth: 100 },
-  { id: 'tier', label: 'Tier', minWidth: 80 },
-  { id: 'group', label: 'Group', minWidth: 80 },
-  { id: 'location', label: 'Location', minWidth: 70 },
-  { id: 'lastPurchaseAt', label: 'Last Purchase', minWidth: 110 },
-  { id: 'invoiceCount', label: 'Invoices', minWidth: 60 },
-  { id: 'recentSpent', label: 'Spent (12 months)', minWidth: 95, noWrap: true },
-  { id: 'totalSpent', label: 'Total Spent', minWidth: 85 },
-  { id: 'balance', label: 'Balance', minWidth: 80 },
-  { id: 'action', label: 'Action', minWidth: 120, align: 'right' },
+  { id: 'customer', label: 'CUSTOMER', minWidth: 120 },
+  { id: 'phone', label: 'PHONE', minWidth: 100 },
+  { id: 'tier', label: 'TIER', minWidth: 80 },
+  { id: 'group', label: 'GROUP', minWidth: 80 },
+  { id: 'location', label: 'LOCATION', minWidth: 70 },
+  { id: 'lastPurchaseAt', label: 'LAST_PURCHASE', minWidth: 110 },
+  { id: 'invoiceCount', label: 'INVOICES', minWidth: 60 },
+  { id: 'recentSpent', label: 'SPENT_N_MONTHS', minWidth: 95, noWrap: true },
+  { id: 'totalSpent', label: 'TOTAL_SPENT', minWidth: 85 },
+  { id: 'balance', label: 'BALANCE', minWidth: 80 },
+  { id: 'action', label: 'ACTION', minWidth: 120, align: 'right' },
 ]
 
 // Customer relationship list: who bought when, highlighting customers who
@@ -349,7 +349,7 @@ export const CustomerRM = () => {
         handleClose={() => setDeleteDialog({ open: false, id: null })}
       />
       <StickyTable
-        columns={columnData.map((column) => (column.id === 'recentSpent' ? { ...column, label: `Spent (${months} month${months === 1 ? '' : 's'})` } : column))}
+        columns={columnData.map((column) => (column.id === 'recentSpent' ? { ...column, label: language[months === 1 ? 'SPENT_ONE_MONTH' : 'SPENT_N_MONTHS'].replace('{n}', months) } : column))}
         rows={rows}
         loading={loading}
         setQuery={handleQuery}

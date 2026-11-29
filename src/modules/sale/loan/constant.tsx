@@ -7,14 +7,14 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import { TextHighlight } from 'components/shared/TextHighlight'
 
 export const columnData: ITableColumn<any>[] = [
-  { id: 'invoice', label: 'Invoice' },
-  { id: 'customer', label: 'Customer' },
-  { id: 'contact', label: 'Contact' },
-  { id: 'totalLoan', label: 'Total\u00a0Loan' },
-  { id: 'totalPaid', label: 'Total\u00a0Paid' },
-  { id: 'totalRemain', label: 'Total\u00a0Remain' },
-  { id: 'dueDate', label: 'Due\u00a0Date' },
-  { id: 'status', label: 'Status' },
+  { id: 'invoice', label: 'INVOICE' },
+  { id: 'customer', label: 'CUSTOMER' },
+  { id: 'contact', label: 'CONTACT' },
+  { id: 'totalLoan', label: 'TOTAL_LOAN' },
+  { id: 'totalPaid', label: 'TOTAL_PAID' },
+  { id: 'totalRemain', label: 'TOTAL_REMAIN' },
+  { id: 'dueDate', label: 'DUE_DATE' },
+  { id: 'status', label: 'STATUS' },
   { id: 'action', label: 'ACTION', align: 'right' },
 ]
 

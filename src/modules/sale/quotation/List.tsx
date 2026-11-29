@@ -25,15 +25,15 @@ declare type ColumnHeader = 'invoice' | 'customer' | 'items' | 'total' | 'status
 
 // Sized to their content so the table fits without scrolling sideways
 const columnData: ITableColumn<ColumnHeader>[] = [
-  { id: 'invoice', label: 'No', minWidth: 110 },
-  { id: 'customer', label: 'Customer', minWidth: 100 },
-  { id: 'items', label: 'Items', minWidth: 45 },
-  { id: 'total', label: 'Total', minWidth: 70 },
-  { id: 'status', label: 'Status', minWidth: 90 },
-  { id: 'expireAt', label: 'Valid Until', minWidth: 85 },
-  { id: 'createdBy', label: 'Created By', minWidth: 80 },
-  { id: 'createdAt', label: 'Created At', minWidth: 115 },
-  { id: 'action', label: 'Action', minWidth: 120, align: 'right' },
+  { id: 'invoice', label: 'QUOTATION_NO', minWidth: 110 },
+  { id: 'customer', label: 'CUSTOMER', minWidth: 100 },
+  { id: 'items', label: 'ITEMS', minWidth: 45 },
+  { id: 'total', label: 'TOTAL', minWidth: 70 },
+  { id: 'status', label: 'STATUS', minWidth: 90 },
+  { id: 'expireAt', label: 'VALID_UNTIL', minWidth: 85 },
+  { id: 'createdBy', label: 'CREATED_BY', minWidth: 80 },
+  { id: 'createdAt', label: 'CREATED_AT', minWidth: 115 },
+  { id: 'action', label: 'ACTION', minWidth: 120, align: 'right' },
 ]
 
 export const QuotationList = () => {

@@ -18,10 +18,10 @@ import useLanguage from 'hooks/useLanguage'
 import { Detail } from './Detail'
 
 const columnData: ITableColumn<any>[] = [
-  { id: 'ticket', label: 'Ticket' },
-  { id: 'invoice', label: 'Invoice' },
-  { id: 'createdAt', label: 'Created\u00a0At' },
-  { id: 'createdBy', label: 'Created\u00a0By' },
+  { id: 'ticket', label: 'TICKET' },
+  { id: 'invoice', label: 'INVOICE' },
+  { id: 'createdAt', label: 'CREATED_AT' },
+  { id: 'createdBy', label: 'CREATED_BY' },
   { id: 'action', label: 'ACTION', align: 'right' },
 ]
 

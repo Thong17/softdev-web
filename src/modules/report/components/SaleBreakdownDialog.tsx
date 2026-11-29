@@ -409,7 +409,7 @@ export const SaleBreakdownDialog = ({ type, query, onClose }: { type: BreakdownT
         </div>
       </div>
 
-      {/* The formula, then the same with this range's numbers */}
+      {/* The formula, and for profit the same with this range's numbers */}
       <div style={box}>
         <div style={{ fontSize: 14 }}>{isProfit ? language['PROFIT_FORMULA'] : language['INCOME_FORMULA']}</div>
         {summary && (
@@ -417,28 +417,14 @@ export const SaleBreakdownDialog = ({ type, query, onClose }: { type: BreakdownT
             {timeFormat(summary.from, 'YYYY-MM-DD HH:mm')} – {timeFormat(summary.to, 'YYYY-MM-DD HH:mm')}
           </div>
         )}
-        {summary && (
+        {/* Income's sum is the table below; the cost is shown only here */}
+        {summary && isProfit && (
           <div style={{ fontSize: 19, marginTop: 8, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 6, opacity: summaryLoading ? 0.5 : 1 }}>
-            {isProfit ? (
-              <>
-                <span>{money(summary.income)}</span>
-                <span style={{ color: theme.text.tertiary }}>−</span>
-                <span>{money(summary.cost)}</span>
-                <span style={{ color: theme.text.tertiary }}>=</span>
-                <span style={{ color: colorOf(summary.profit) }}>{money(summary.profit)}</span>
-              </>
-            ) : (
-              <>
-                {summary.sources.map((item, index) => (
-                  <span key={item.key} style={{ display: 'inline-flex', gap: 6 }}>
-                    {index > 0 && <span style={{ color: theme.text.tertiary }}>+</span>}
-                    <span>{money(item.income)}</span>
-                  </span>
-                ))}
-                <span style={{ color: theme.text.tertiary }}>=</span>
-                <span style={{ color: colorOf(summary.income) }}>{money(summary.income)}</span>
-              </>
-            )}
+            <span>{money(summary.income)}</span>
+            <span style={{ color: theme.text.tertiary }}>−</span>
+            <span>{money(summary.cost)}</span>
+            <span style={{ color: theme.text.tertiary }}>=</span>
+            <span style={{ color: colorOf(summary.profit) }}>{money(summary.profit)}</span>
           </div>
         )}
       </div>

@@ -19,14 +19,14 @@ import useNotify from 'hooks/useNotify'
 import useAlert from 'hooks/useAlert'
 
 const requestColumnData: ITableColumn<any>[] = [
-  { id: 'invoice', label: 'Invoice' },
-  { id: 'customer', label: 'Customer' },
-  { id: 'contact', label: 'Contact' },
-  { id: 'actualPaid', label: 'Actual\u00a0Paid' },
-  { id: 'totalPaid', label: 'Total\u00a0Paid' },
-  { id: 'totalRemain', label: 'Total\u00a0Remain' },
-  { id: 'duration', label: 'Duration' },
-  { id: 'attachment', label: 'Attachment' },
+  { id: 'invoice', label: 'INVOICE' },
+  { id: 'customer', label: 'CUSTOMER' },
+  { id: 'contact', label: 'CONTACT' },
+  { id: 'actualPaid', label: 'ACTUAL_PAID' },
+  { id: 'totalPaid', label: 'TOTAL_PAID' },
+  { id: 'totalRemain', label: 'TOTAL_REMAIN' },
+  { id: 'duration', label: 'DURATION' },
+  { id: 'attachment', label: 'ATTACHMENT' },
   { id: 'action', label: 'ACTION', align: 'right' },
 ]
 
