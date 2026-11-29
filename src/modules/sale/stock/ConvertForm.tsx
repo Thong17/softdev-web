@@ -22,7 +22,42 @@ import useNotify from 'hooks/useNotify'
 import useWeb from 'hooks/useWeb'
 import useUnsavedChanges from 'hooks/useUnsavedChanges'
 import { useEffect, useMemo, useState } from 'react'
+import { ProductContainer } from 'components/shared/container/ProductContainer'
+import { IconButton, Tooltip } from '@mui/material'
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import { copyText } from 'utils/clipboard'
 import { currencyFormat, responsiveGrid } from 'utils'
+
+// One line of the product card: label, value, and a copy button that turns
+// into a check for a moment
+const CopyRow = ({ theme, label, value, display, strong }: { theme: any, label: string, value: string, display?: any, strong?: boolean }) => {
+  const { language } = useLanguage()
+  const { notify } = useNotify()
+  const [copied, setCopied] = useState(false)
+  const handleCopy = async () => {
+    if (!value) return
+    if (!(await copyText(value))) return notify(language['COULD_NOT_COPY'] || 'Could not copy', 'error')
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+  return (
+    // As wide as its text (never wider than the card), so short ones share a
+    // line. The label sits above; the copy icon follows the value on its line.
+    <div style={{ display: 'flex', flexDirection: 'column', padding: '4px 0', flex: '0 1 auto', maxWidth: '100%', minWidth: 0 }}>
+      <span style={{ fontSize: 11, color: theme.text.tertiary }}>{label}</span>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4 }}>
+        <span style={{ color: theme.text.primary, fontWeight: strong ? 600 : 'normal', whiteSpace: 'pre-wrap', wordBreak: 'break-word', minWidth: 0 }}>{display ?? (value || '--')}</span>
+        <Tooltip title={copied ? language['COPIED'] : language['COPY']}>
+          {/* Same height as a line of text, so it lines up with the value's first line */}
+          <IconButton size='small' onClick={handleCopy} disabled={!value} style={{ padding: 2, marginTop: -1, color: copied ? theme.color.success : theme.text.secondary }}>
+            {copied ? <CheckRoundedIcon style={{ fontSize: 17 }} /> : <ContentCopyRoundedIcon style={{ fontSize: 15 }} />}
+          </IconButton>
+        </Tooltip>
+      </div>
+    </div>
+  )
+}
 
 const initNewProduct = { name: {}, price: '', currency: 'USD', code: '', brand: '', category: '', status: true, description: '' }
 
@@ -93,11 +128,14 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialog.open])
 
-  const productOptions = useMemo(() => listProduct
-    .filter((item: any) => item._id !== product?._id)
-    .map((item: any) => ({ value: item._id, label: productName(item) || item.code || item._id })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [listProduct, product?._id, lang])
+  // The product list dialog for picking the target
+  const [picking, setPicking] = useState(false)
+  const handlePickTarget = (id: string) => {
+    if (id === product?._id) return notify(language['CANNOT_CONVERT_TO_ITSELF'], 'error')
+    setToProduct(id)
+    setErrors((prev) => ({ ...prev, toProduct: undefined }))
+    setPicking(false)
+  }
 
   const toOptions = (list) => list.map((item: any) => ({ value: item._id, label: productName(item) }))
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -138,8 +176,12 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
   }, [toProduct])
 
   const targetName = mode === 'existing'
-    ? productOptions.find((option) => option.value === toProduct)?.label
+    ? (targetProduct ? productName(targetProduct) || targetProduct.code : '')
     : newProduct.name?.[lang] || newProduct.name?.['English']
+  // In hints: the target's name, or "the converted product" until there is one
+  const targetLabel = targetName || language['TARGET_PRODUCT']
+  const fill = (key: string, values: Record<string, any>) => Object.entries(values)
+    .reduce((text, [name, value]) => text.split(`{${name}}`).join(String(value)), (language[key] as string) || '')
 
   const handleClose = () => setDialog({ ...dialog, open: false })
   // Typing in the dialog counts as a change; ✕, Cancel and the backdrop ask first
@@ -177,20 +219,20 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
 
   const validate = () => {
     const err: any = {}
-    if (mode === 'existing' && !toProduct) err.toProduct = 'Please select a product'
+    if (mode === 'existing' && !toProduct) err.toProduct = language['SELECT_A_PRODUCT']
     if (mode === 'new') {
-      if (!newProduct.name?.['English']) err.name = { English: { message: 'Name is required' } }
-      if (newProduct.price === '' || Number(newProduct.price) < 0) err.price = 'Price is required'
-      if (!newProduct.brand) err.brand = 'Brand is required'
-      if (!newProduct.category) err.category = 'Category is required'
+      if (!newProduct.name?.['English']) err.name = { English: { message: language['NAME_REQUIRED'] } }
+      if (newProduct.price === '' || Number(newProduct.price) < 0) err.price = language['PRICE_REQUIRED']
+      if (!newProduct.brand) err.brand = language['BRAND_REQUIRED']
+      if (!newProduct.category) err.category = language['CATEGORY_REQUIRED']
     }
-    if (mode === 'existing' && newPrice !== '' && !(Number(newPrice) >= 0)) err.newPrice = 'Invalid price'
-    if (!Number.isInteger(Number(ratio)) || ratioValue < 1) err.ratio = 'Must be a whole number of at least 1'
-    if (!Number.isInteger(Number(quantity)) || quantityValue < 1) err.quantity = 'Must be a whole number of at least 1'
+    if (mode === 'existing' && newPrice !== '' && !(Number(newPrice) >= 0)) err.newPrice = language['INVALID_PRICE']
+    if (!Number.isInteger(Number(ratio)) || ratioValue < 1) err.ratio = language['WHOLE_NUMBER_MIN_1']
+    if (!Number.isInteger(Number(quantity)) || quantityValue < 1) err.quantity = language['WHOLE_NUMBER_MIN_1']
     else if (consumedQuantity > available) {
       err.quantity = isMerge
-        ? `Needs ${consumedQuantity}, only ${available} available`
-        : `Only ${available} available`
+        ? fill('NEEDS_ONLY_AVAILABLE', { n: consumedQuantity, available })
+        : fill('ONLY_N_AVAILABLE', { available })
     }
     setErrors(err)
     return Object.keys(err).length === 0
@@ -242,6 +284,13 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
   return (
     <AlertDialog isOpen={dialog.open} handleClose={handleCancel}>
       <DialogTitle title={language['CONVERT_STOCK']} onClose={handleCancel} />
+      {/* Product list (search and filters) to pick the target, as in Migration › Images */}
+      <AlertDialog isOpen={picking} handleClose={() => setPicking(false)}>
+        <DialogTitle title={language['CHOOSE_CONVERT_TARGET']} onClose={() => setPicking(false)} />
+        <div style={{ width: 'min(1100px, 92vw)', height: '70vh', padding: '10px 20px 20px 20px', boxSizing: 'border-box', overflowY: 'auto', color: theme.text.primary }}>
+          {picking && <ProductContainer onClickProduct={handlePickTarget} />}
+        </div>
+      </AlertDialog>
       <div
         {...trackChanges}
         style={{
@@ -267,14 +316,40 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
 
         {mode === 'existing' ? (
           <div>
-            <SelectField
-              search={true}
-              label={language['CONVERT_TO']}
-              value={toProduct}
-              options={productOptions}
-              err={errors.toProduct}
-              onChange={(event) => setToProduct(event.target.value as string)}
-            />
+            {/* Opens the product list (search and filters) to pick the target */}
+            <span style={{ fontSize: 13, color: theme.text.secondary }}>{language['CONVERT_TO']}</span>
+            <div
+              role='button'
+              onClick={() => setPicking(true)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                marginTop: 4,
+                minHeight: 44,
+                padding: '6px 12px',
+                boxSizing: 'border-box',
+                border: errors.toProduct ? `1px solid ${theme.color.error}` : theme.border.quaternary,
+                borderRadius: theme.radius.primary,
+                cursor: 'pointer',
+                color: theme.text.primary,
+              }}
+            >
+              {targetProduct ? (
+                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{productName(targetProduct) || targetProduct.code}</span>
+                  <span style={{ fontSize: 12, color: theme.text.tertiary }}>
+                    {[targetProduct.code, currencyFormat(targetProduct.price, targetProduct.currency)].filter(Boolean).map((part, index) => <span key={index}>{index > 0 && ' · '}{part}</span>)}
+                  </span>
+                </div>
+              ) : (
+                <span style={{ color: theme.text.tertiary }}>{language['CHOOSE_A_PRODUCT']}</span>
+              )}
+              <span style={{ fontSize: 13, color: theme.color.info, whiteSpace: 'nowrap' }}>{targetProduct ? language['PICK_ANOTHER'] : ''}</span>
+            </div>
+            {/* The space under the box, like a field's error line */}
+            <div style={{ minHeight: 20, fontSize: 12, paddingLeft: 7, paddingTop: 2, color: theme.color.error }}>{errors.toProduct}</div>
             {canChangePrice && toProduct && (
               <div>
                 <CurrencyField
@@ -286,14 +361,41 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
                 />
                 {!errors.newPrice && (
                   <HelperText theme={theme}>
-                    Current price: {targetProduct ? currencyFormat(targetProduct.price, targetProduct.currency) : '--'} · leave blank to keep it
+                    {language['CURRENT_PRICE']}: {targetProduct ? currencyFormat(targetProduct.price, targetProduct.currency) : '--'} · {language['LEAVE_BLANK_TO_KEEP']}
                   </HelperText>
                 )}
               </div>
             )}
           </div>
         ) : (
-          // Same layout as the product form (modules/organize/product/Form.tsx)
+          <>
+          {/* The product being converted, to copy from into the new one's
+              fields. Each item is as wide as its text and they wrap onto more
+              lines as needed. Copying changes no field, so it isn't a change. */}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'flex-start',
+              gap: '4px 24px',
+              padding: '6px 14px',
+              borderRadius: theme.radius.secondary,
+              border: theme.border.quaternary,
+              backgroundColor: `${theme.text.secondary}08`,
+            }}
+          >
+            {Object.entries(product?.name || {}).filter(([, value]) => !!value).map(([key, value]) => (
+              <CopyRow key={key} theme={theme} label={`${language['NAME']} (${key})`} value={String(value)} strong />
+            ))}
+            <CopyRow
+              theme={theme}
+              label={language['PRICE']}
+              value={String(product?.price ?? '')}
+              display={currencyFormat(product?.price, product?.currency)}
+            />
+            {product?.description && <CopyRow theme={theme} label={language['DESCRIPTION']} value={product.description} />}
+          </div>
+          {/* Same layout as the product form (modules/organize/product/Form.tsx) */}
           <div
             style={{
               display: 'grid',
@@ -348,8 +450,8 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
               {!errors.price && ratioValue > 0 && product?.price > 0 && (
                 <HelperText theme={theme}>
                   {isMerge
-                    ? <>{productName(product)} price × {ratioValue} = {Number((product.price * ratioValue).toFixed(4))}</>
-                    : <>{productName(product)} price ÷ {ratioValue} = {Number((product.price / ratioValue).toFixed(4))}</>}
+                    ? fill('PRICE_OF', { from: productName(product) }) + ` × ${ratioValue} = ${Number((product.price * ratioValue).toFixed(4))}`
+                    : fill('PRICE_OF', { from: productName(product) }) + ` ÷ ${ratioValue} = ${Number((product.price / ratioValue).toFixed(4))}`}
                 </HelperText>
               )}
             </div>
@@ -394,6 +496,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
               />
             </div>
           </div>
+          </>
         )}
 
         <div style={{ display: 'flex', gap: 10 }}>
@@ -411,18 +514,14 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
               type='number'
               step='1'
               min='1'
-              label={isMerge
-                ? `${productName(product)} per 1 ${targetName || 'target'}`
-                : `1 ${productName(product)} =`}
+              label={isMerge ? language['RATIO_MERGE_LABEL'] : language['RATIO_SPLIT_LABEL']}
               err={errors.ratio}
               value={ratio}
               onChange={(event) => setRatio(event.target.value)}
             />
             {!errors.ratio && (
               <HelperText theme={theme}>
-                {isMerge
-                  ? `${ratioValue || 'N'} ${productName(product)} = 1 ${targetName || 'target product'}`
-                  : `units of ${targetName || 'the target product'}`}
+                {fill(isMerge ? 'RATIO_MERGE_HINT' : 'RATIO_SPLIT_HINT', { n: ratioValue || 'N', from: productName(product), to: targetLabel })}
               </HelperText>
             )}
           </div>
@@ -439,8 +538,8 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
             {!errors.quantity && (
               <HelperText theme={theme}>
                 {isMerge
-                  ? `Uses ${consumedQuantity} of ${available} ${productName(product)}`
-                  : `${available} ${productName(product)} available`}
+                  ? fill('USES_OF_AVAILABLE', { used: consumedQuantity, available, from: productName(product) })
+                  : fill('N_AVAILABLE', { available, from: productName(product) })}
               </HelperText>
             )}
           </div>
@@ -456,7 +555,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
           }}
         >
           <div>
-            <b>{consumedQuantity.toLocaleString()} {productName(product)}</b> → <b>{produced.toLocaleString()} {targetName || '...'}</b>
+            <b>{consumedQuantity.toLocaleString()} {productName(product)}</b> → <b>{produced.toLocaleString()} {targetLabel}</b>
           </div>
           <div>
             {language['UNIT_COST']}: {preview.currency === 'KHR'
