@@ -2,7 +2,7 @@ import Axios from 'constants/functions/Axios'
 import { convertBufferToArrayBuffer, downloadBuffer } from 'utils/index'
 
 // Maps the invoice panel's data (see InvoiceForm `getQuotationData`) to the API body
-export const mapQuotationBody = ({ transactions, discount, tax, voucher, customer, rate }, expireAt?: string) => ({
+export const mapQuotationBody = ({ transactions, discount, tax, voucher, customer, rate }, expireAt?: string | null) => ({
   customer: customer?.id || null,
   items: transactions.map((transaction) => ({
     product: transaction.product || null,
@@ -33,16 +33,24 @@ export const mapQuotationBody = ({ transactions, discount, tax, voucher, custome
     ...(rate?.buyRate && { buyRate: rate.buyRate }),
     ...(rate?.sellRate && { sellRate: rate.sellRate }),
   },
-  ...(expireAt && { expireAt }),
+  // Optional: null (left blank) means no expiry, and a saved date is removed
+  expireAt: expireAt || null,
 })
 
-export const saveQuotation = async (id, data, expireAt?: string) => {
+export const saveQuotation = async (id, data, expireAt?: string | null) => {
   const response = await Axios({
     method: id ? 'PUT' : 'POST',
     url: id ? `/sale/quotation/update/${id}` : '/sale/quotation/create',
     body: mapQuotationBody(data, expireAt),
   })
   return response?.data?.data
+}
+
+// A new quotation's "Valid until" (QUOTATION_VALID_DAYS on the API); null:
+// no expiry by default
+export const getDefaultExpiry = async (): Promise<string | null> => {
+  const response = await Axios({ method: 'GET', url: '/sale/quotation/default-expiry' })
+  return response?.data?.data?.expireAt || null
 }
 
 export const getQuotation = async (id) => {

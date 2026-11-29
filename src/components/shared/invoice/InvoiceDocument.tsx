@@ -35,6 +35,12 @@ const L = {
   dueDate: 'ថ្ងៃកំណត់ / Due date',
   saleTotal: 'សរុបវិក្កយបត្រ / Sale total',
   thanks: 'សូមអរគុណ / Thank you',
+  // Quotation
+  quotation: 'សម្រង់តម្លៃ / QUOTATION',
+  validUntil: 'មានសុពលភាពដល់ / Valid until',
+  preparedBy: 'រៀបចំដោយ / Prepared by',
+  quotationFor: 'អតិថិជន / Quotation for',
+  note: 'ចំណាំ / Note',
 }
 
 // Item table headers: Khmer on top, English below
@@ -104,7 +110,11 @@ export interface IInvoiceData {
 
 // A4 / A5 invoice for one sale or a group payment. Rendered as HTML so it can
 // be printed by the browser or captured into a PDF.
-export const InvoiceDocument = forwardRef(({ data, paperSize = 'A4' }: { data: IInvoiceData, paperSize?: PaperSize }, ref: any) => {
+// kind 'quotation': the same document for a quotation (data.payment is the
+// quotation with its items as `transactions`): titled QUOTATION, with its
+// valid-until date and note, and no payment stamp or payment lines.
+export const InvoiceDocument = forwardRef(({ data, paperSize = 'A4', kind = 'invoice' }: { data: IInvoiceData, paperSize?: PaperSize, kind?: 'invoice' | 'quotation' }, ref: any) => {
+  const isQuote = kind === 'quotation'
   const small = paperSize === 'A5'
   const fs = small ? 10 : 12
   const { store, setting } = data
@@ -198,17 +208,18 @@ export const InvoiceDocument = forwardRef(({ data, paperSize = 'A4' }: { data: I
           </div>
         </div>
         <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-          <div style={{ fontSize: small ? 15 : 20, fontWeight: 'bold', letterSpacing: 1 }}>{L.invoice}</div>
+          <div style={{ fontSize: small ? 15 : 20, fontWeight: 'bold', letterSpacing: 1 }}>{isQuote ? L.quotation : L.invoice}</div>
           <div style={{ marginTop: 4 }}>{L.number} <b>{head.invoice}</b></div>
           <div>{L.date} {timeFormat(head.createdAt, 'YYYY-MM-DD HH:mm')}</div>
-          {head.createdBy?.username && <div>{L.cashier} {head.createdBy.username}</div>}
+          {isQuote && head.expireAt && <div>{L.validUntil} <b>{timeFormat(head.expireAt, 'YYYY-MM-DD')}</b></div>}
+          {head.createdBy?.username && <div>{isQuote ? L.preparedBy : L.cashier} {head.createdBy.username}</div>}
         </div>
       </div>
 
       {/* Customer */}
       <div style={{ marginTop: small ? 14 : 22, padding: small ? 10 : 14, backgroundColor: '#f6f6f6', borderRadius: 6, display: 'flex', justifyContent: 'space-between', gap: 16 }}>
         <div style={{ minWidth: 0 }}>
-          <div style={{ color: '#777777', marginBottom: 2 }}>{L.billTo}</div>
+          <div style={{ color: '#777777', marginBottom: 2 }}>{isQuote ? L.quotationFor : L.billTo}</div>
           {customer ? (
             <>
               <div style={{ fontWeight: 'bold', fontSize: fs + 1 }}>{customer.companyName || customer.fullName || customer.displayName}</div>
@@ -256,6 +267,13 @@ export const InvoiceDocument = forwardRef(({ data, paperSize = 'A4' }: { data: I
       {/* Totals and payment */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, marginTop: small ? 10 : 16 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
+          {/* A quotation: only its note; nothing has been paid */}
+          {isQuote ? (head.note ? (
+            <div style={{ marginTop: 6 }}>
+              <div style={{ color: '#777777' }}>{L.note}</div>
+              <div style={{ whiteSpace: 'pre-wrap' }}>{head.note}</div>
+            </div>
+          ) : null) : (<>
           {/* Paid / Unpaid / Loan stamp */}
           <div style={{ display: 'inline-block', marginTop: 6, padding: small ? '4px 10px' : '6px 14px', border: `2px solid ${stamp.color}`, color: stamp.color, borderRadius: 6, fontWeight: 'bold', fontSize: fs + 2, transform: 'rotate(-4deg)' }}>
             {stamp.text}
@@ -274,6 +292,7 @@ export const InvoiceDocument = forwardRef(({ data, paperSize = 'A4' }: { data: I
             {!payLater && state === 'paid' && remain < 0 ? detailLine(L.change, <>{currencyFormat(-remain, 'USD')} ({currencyFormat(Math.round(-(head.remainTotal?.KHR || 0)), 'KHR')})</>) : null}
             {!payLater && state !== 'paid' && remain > 0 ? detailLine(L.balance, currencyFormat(remain, 'USD')) : null}
           </div>
+          </>)}
         </div>
         <div style={{ width: small ? 220 : 290 }}>
           {summary(L.subtotal, currencyFormat(head.subtotal?.BOTH ?? totalUSD, 'USD'))}

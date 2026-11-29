@@ -9,6 +9,7 @@ import useWeb from 'hooks/useWeb'
 import { getInfoStore, selectInfoStore, selectStore } from 'modules/organize/store/redux'
 import { useEffect, useRef, useState } from 'react'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import { IconButton, Tooltip } from '@mui/material'
 import useTheme from 'hooks/useTheme'
 import { ProductForm } from '../cashing/ProductForm'
@@ -23,12 +24,13 @@ import PriceChangeRoundedIcon from '@mui/icons-material/PriceChangeRounded'
 import PointOfSaleRoundedIcon from '@mui/icons-material/PointOfSaleRounded'
 import { CustomButton } from 'styles'
 import useAlert from 'hooks/useAlert'
-import { convertQuotation, exportQuotationExcel, getQuotation, quotationStatus, saveQuotation } from './api'
+import { convertQuotation, exportQuotationExcel, getDefaultExpiry, getQuotation, quotationStatus, saveQuotation } from './api'
 import { QuotationPdfExporter } from './QuotationDocument'
 import { StatusChip } from './StatusChip'
 
-const DEFAULT_VALID_DAYS = 7
 const toDateInput = (date) => moment(date).format('YYYY-MM-DD')
+// "Valid until" is optional: blank means the quotation never expires
+const endOfDay = (date: string) => (date ? moment(date).endOf('day').toDate() : undefined)
 
 const Header = ({ theme, language, quotation, status, expireAt, onChangeExpireAt, locked, canConvert, converting, onConvert }) => (
   <>
@@ -41,9 +43,9 @@ const Header = ({ theme, language, quotation, status, expireAt, onChangeExpireAt
       ]}
     />
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <StatusChip quotation={{ ...quotation, expireAt: moment(expireAt).endOf('day').toDate() }} />
+      <StatusChip quotation={{ ...quotation, expireAt: endOfDay(expireAt) }} />
       <label style={{ display: 'flex', alignItems: 'center', gap: 6, color: theme.text.secondary, fontSize: 13, whiteSpace: 'nowrap' }}>
-        Valid&nbsp;until
+        {language['VALID_UNTIL']}
         <input
           type='date'
           value={expireAt}
@@ -59,6 +61,14 @@ const Header = ({ theme, language, quotation, status, expireAt, onChangeExpireAt
             colorScheme: 'light dark',
           }}
         />
+        {/* Clears the date: the quotation then has no expiry */}
+        {expireAt && !locked && (
+          <Tooltip title={language['NO_EXPIRY']}>
+            <IconButton size='small' onClick={() => onChangeExpireAt('')} style={{ marginLeft: -4, color: theme.text.tertiary }}>
+              <CloseRoundedIcon style={{ fontSize: 16 }} />
+            </IconButton>
+          </Tooltip>
+        )}
       </label>
       {!locked && (
         <Tooltip title={canConvert ? 'Add these items to the cashing cart at the quoted prices' : 'Extend the expiry date to convert'}>
@@ -105,14 +115,15 @@ export const Quotation = () => {
   const [reload, setReload] = useState(false)
   const [saved, setSaved] = useState<any>(null)
   const [pdfQuotation, setPdfQuotation] = useState<any>(null)
-  const [expireAt, setExpireAt] = useState(() => toDateInput(moment().add(DEFAULT_VALID_DAYS, 'days')))
+  // '' = no expiry; a new quotation fills in the default once it's known
+  const [expireAt, setExpireAt] = useState('')
   const [converting, setConverting] = useState(false)
   const confirm = useAlert()
   const invoiceRef = useRef<any>()
 
   // Converted quotations are read-only; the date on screen decides "expired"
   const locked = saved?.status === 'CONVERTED'
-  const status = quotationStatus({ status: saved?.status, expireAt: moment(expireAt).endOf('day').toDate() })
+  const status = quotationStatus({ status: saved?.status, expireAt: endOfDay(expireAt) })
   const canConvert = !locked && status !== 'Expired'
 
   useEffect(() => {
@@ -120,12 +131,24 @@ export const Quotation = () => {
     dispatch(getListCodeProduct())
   }, [dispatch])
 
+  // A new quotation starts with the store's default "Valid until" (blank when
+  // it has none); a saved one shows its own date below
+  const applyDefaultExpiry = () => {
+    getDefaultExpiry()
+      .then((date) => setExpireAt(date ? toDateInput(date) : ''))
+      .catch(() => setExpireAt(''))
+  }
+  useEffect(() => {
+    if (!id) applyDefaultExpiry()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
+
   useEffect(() => {
     if (!id || saved?._id === id) return
     getQuotation(id)
       .then((data) => {
         setSaved(data)
-        if (data?.expireAt) setExpireAt(toDateInput(data.expireAt))
+        setExpireAt(data?.expireAt ? toDateInput(data.expireAt) : '')
         invoiceRef.current?.loadQuotation(data)
       })
       .catch((err) => notify(err?.response?.data?.msg, 'error'))
@@ -165,7 +188,7 @@ export const Quotation = () => {
   const persist = async (data) => {
     // Stays on the same URL: `quotation` and `quotation/:id` are separate
     // routes, so navigating here would remount the screen mid-export
-    const quotation = await saveQuotation(saved?._id, data, moment(expireAt).endOf('day').toISOString())
+    const quotation = await saveQuotation(saved?._id, data, expireAt ? moment(expireAt).endOf('day').toISOString() : null)
     setSaved(quotation)
     return quotation
   }
@@ -215,7 +238,7 @@ export const Quotation = () => {
   const handleClear = () => {
     invoiceRef?.current?.callClearPayment()
     setSaved(null)
-    setExpireAt(toDateInput(moment().add(DEFAULT_VALID_DAYS, 'days')))
+    applyDefaultExpiry()
     if (id) navigate('/sale/quotation/create', { replace: true })
   }
 

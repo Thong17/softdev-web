@@ -112,11 +112,13 @@ export const ProductInfo = ({ info, previewColor, loading, ...props }: any) => {
           </div>
         ) : (
           <div className='content'>
-            <FlexBetween>
-              <div>
-                <TextEllipsis>
+            {/* The name takes the room left by the price and wraps onto more
+                lines, so a long name never pushes the price out */}
+            <FlexBetween style={{ alignItems: 'flex-start', gap: 10 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ overflowWrap: 'anywhere' }}>
                   {info?.name?.[lang] || info?.name?.['English']}
-                </TextEllipsis>
+                </div>
                 <div
                   style={{
                     display: 'flex',
@@ -149,6 +151,8 @@ export const ProductInfo = ({ info, previewColor, loading, ...props }: any) => {
                   width: 'fit-content',
                   display: 'flex',
                   alignItems: 'center',
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap',
                 }}
               >
                 <SellRoundedIcon />

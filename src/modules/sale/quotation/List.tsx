@@ -142,7 +142,7 @@ export const QuotationList = () => {
       items: quotation.items?.length || 0,
       total: currencyFormat(quotation.total?.value, quotation.total?.currency),
       status: <StatusChip quotation={quotation} />,
-      expireAt: quotation.expireAt ? timeFormat(quotation.expireAt, 'YYYY-MM-DD') : '...',
+      expireAt: quotation.expireAt ? timeFormat(quotation.expireAt, 'YYYY-MM-DD') : '--',
       createdBy: quotation.createdBy?.username || '...',
       createdAt: timeFormat(quotation.createdAt, 'YYYY-MM-DD HH:mm'),
       action,
