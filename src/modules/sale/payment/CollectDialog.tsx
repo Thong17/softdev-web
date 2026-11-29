@@ -12,6 +12,7 @@ import useAuth from 'hooks/useAuth'
 import useNotify from 'hooks/useNotify'
 import { currencyFormat, timeFormat } from 'utils'
 import useLanguage from 'hooks/useLanguage'
+import { SoftInvoiceActions } from 'components/shared/invoice/SoftInvoiceActions'
 
 // Records money received towards a Pay Later sale (cash or transfer). Any
 // amount up to what's owed; extra cash is given back as change. An optional
@@ -28,6 +29,8 @@ export const CollectDialog = ({ payment, onClose, onCollected }: { payment: any 
   const [feeValue, setFeeValue] = useState('')
   const [feeType, setFeeType] = useState<'PCT' | 'USD' | 'KHR'>('PCT')
   const [saving, setSaving] = useState(false)
+  // The sale just collected, whose invoice dialog opens next
+  const [printId, setPrintId] = useState<string | null>(null)
   // CashForm keeps its own list; a new key starts it empty
   const [formKey, setFormKey] = useState(0)
   const sellRate = user?.drawer?.sellRate || payment?.rate?.sellRate || 4000
@@ -87,6 +90,8 @@ export const CollectDialog = ({ payment, onClose, onCollected }: { payment: any 
     })
       .then((response) => {
         notify(response?.data?.msg, 'success')
+        // The invoice right away: paid in full, the sale leaves the Pay Later list
+        setPrintId(payment._id)
         onCollected()
         onClose()
       })
@@ -106,6 +111,8 @@ export const CollectDialog = ({ payment, onClose, onCollected }: { payment: any 
   const overdue = payment?.payLater?.dueDate && new Date(payment.payLater.dueDate) < new Date()
 
   return (
+    <>
+    {printId && <SoftInvoiceActions key={printId} variant='auto' paymentId={printId} onClose={() => setPrintId(null)} />}
     <AlertDialog isOpen={!!payment} handleClose={() => !saving && onClose()}>
       {/* Fixed 80vh: the cash list takes the free space and scrolls */}
       <div style={{ height: '80vh', display: 'flex', flexDirection: 'column' }}>
@@ -177,5 +184,6 @@ export const CollectDialog = ({ payment, onClose, onCollected }: { payment: any 
       </div>
       </div>
     </AlertDialog>
+    </>
   )
 }

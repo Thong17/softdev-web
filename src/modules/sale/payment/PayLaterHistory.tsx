@@ -6,6 +6,7 @@ import useTheme from 'hooks/useTheme'
 import useAuth from 'hooks/useAuth'
 import { currencyFormat, timeFormat } from 'utils'
 import { CollectDialog } from './CollectDialog'
+import { SoftInvoiceActions } from 'components/shared/invoice/SoftInvoiceActions'
 
 declare type Column = 'paidAt' | 'kind' | 'method' | 'amount' | 'by'
 
@@ -58,11 +59,15 @@ export const PayLaterHistory = ({ paymentId, onChange }: { paymentId?: string | 
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 16, marginBottom: 16, borderRadius: theme.radius.secondary, border: theme.border.quaternary }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <span style={{ fontSize: 16, color: theme.text.primary }}>Pay Later</span>
-        {owed > 0.005 && user?.privilege?.payment?.update && (
-          <CustomButton styled={theme} onClick={() => setCollecting(true)} style={{ backgroundColor: `${theme.color.success}22`, color: theme.color.success }}>
-            Collect
-          </CustomButton>
-        )}
+        <div style={{ display: 'flex', gap: 10 }}>
+          {/* A4 / A5 invoice (Store › Printing › Soft Invoice) */}
+          <SoftInvoiceActions paymentId={payment._id} style={{ width: 'auto' }} />
+          {owed > 0.005 && user?.privilege?.payment?.update && (
+            <CustomButton styled={theme} onClick={() => setCollecting(true)} style={{ backgroundColor: `${theme.color.success}22`, color: theme.color.success }}>
+              Collect
+            </CustomButton>
+          )}
+        </div>
       </div>
       <div style={{ display: 'flex', gap: 30, flexWrap: 'wrap' }}>
         {stat('Sale total', currencyFormat(payment.total?.value, payment.total?.currency))}

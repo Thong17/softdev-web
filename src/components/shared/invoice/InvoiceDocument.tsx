@@ -29,7 +29,7 @@ const L = {
   paid: 'បានបង់ / PAID',
   unpaid: 'មិនទាន់បង់ / UNPAID',
   loan: 'បង់រំលោះ / LOAN',
-  payLater: 'បង់ពេលក្រោយ / PAY LATER',
+  payLater: 'ជំពាក់ / CREDIT',
   fee: 'កម្រៃ / Fee',
   paidSoFar: 'បានបង់ / Paid',
   dueDate: 'ថ្ងៃកំណត់ / Due date',
@@ -57,7 +57,22 @@ const methodLabel = {
   cash: 'សាច់ប្រាក់ / Cash',
   transfer: 'ផ្ទេរប្រាក់ / Transfer',
   loan: 'បង់រំលោះ / Loan',
-  later: 'បង់ពេលក្រោយ / Pay later',
+  later: 'ជំពាក់ / Credit',
+}
+
+// How a Pay Later sale's money came in (the deposit and each collection):
+// " (សាច់ប្រាក់ / Cash)", or each method's amount when there are several
+const paidBy = (installments: any[] = []) => {
+  const byMethod: Record<string, number> = {}
+  installments.forEach((item) => {
+    if (!(item?.amount > 0)) return
+    const method = item.paymentMethod === 'transfer' ? 'transfer' : 'cash'
+    byMethod[method] = (byMethod[method] || 0) + item.amount
+  })
+  const methods = Object.keys(byMethod)
+  if (!methods.length) return null
+  if (methods.length === 1) return <> ({methodLabel[methods[0]]})</>
+  return <> ({methods.map((method, index) => <span key={method}>{index > 0 && ', '}{methodLabel[method]} {currencyFormat(byMethod[method], 'USD')}</span>)})</>
 }
 
 const nameOf = (item) => item?.name?.English || item?.name?.Khmer || (typeof item?.name === 'string' ? item.name : '') || ''
@@ -250,7 +265,7 @@ export const InvoiceDocument = forwardRef(({ data, paperSize = 'A4' }: { data: I
             {payLater ? (
               <>
                 {(payLater.payLater?.fee?.amount || 0) + (payLater.payLater?.collectFees || 0) > 0 && detailLine(L.fee, currencyFormat((payLater.payLater?.fee?.amount || 0) + (payLater.payLater?.collectFees || 0), 'USD'))}
-                {detailLine(L.paidSoFar, currencyFormat(payLater.paidTotal || 0, 'USD'))}
+                {detailLine(L.paidSoFar, <>{currencyFormat(payLater.paidTotal || 0, 'USD')}{paidBy(payLater.installments)}</>)}
                 {(payLater.balance?.USD || 0) > 0.005 && detailLine(L.balance, <b>{currencyFormat(payLater.balance.USD, 'USD')}</b>)}
                 {payLater.payLater?.dueDate && (payLater.balance?.USD || 0) > 0.005 && detailLine(L.dueDate, timeFormat(payLater.payLater.dueDate, 'YYYY-MM-DD'))}
               </>

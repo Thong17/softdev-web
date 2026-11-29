@@ -17,6 +17,7 @@ import { columnData, createData } from './constant'
 import { PaymentForm } from '../cashing/PaymentForm'
 import GroupPaymentDialog from './GroupPaymentDialog'
 import { CollectDialog } from './CollectDialog'
+import { SoftInvoiceActions } from 'components/shared/invoice/SoftInvoiceActions'
 import { SelectTab } from 'components/shared/form/SelectTab'
 import { StickyTable, ITableColumn } from 'components/shared/table/StickyTable'
 import { MergeButton } from 'components/shared/table/ActionButton'
@@ -342,6 +343,8 @@ const GroupPayment = () => {
                             </IconButton>
                         </Tooltip>
                     )}
+                    {/* A4 / A5 invoice, marked as owing */}
+                    <SoftInvoiceActions variant='icon' paymentId={payment._id} />
                     <Tooltip title={language['DETAIL'] || 'Detail'}>
                         <IconButton size='small' onClick={() => navigate(`/sale/payment/${payment._id}`)} style={{ backgroundColor: `${theme.color.info}22`, borderRadius: theme.radius.primary, color: theme.color.info }}>
                             <VisibilityRoundedIcon style={{ fontSize: 18 }} />

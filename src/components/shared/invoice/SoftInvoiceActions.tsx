@@ -1,10 +1,11 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useReactToPrint } from 'react-to-print'
-import { CircularProgress } from '@mui/material'
+import { CircularProgress, IconButton, Tooltip } from '@mui/material'
 import PrintRoundedIcon from '@mui/icons-material/PrintRounded'
 import PictureAsPdfRoundedIcon from '@mui/icons-material/PictureAsPdfRounded'
 import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded'
+import ReceiptRoundedIcon from '@mui/icons-material/ReceiptRounded'
 import { AlertDialog } from 'components/shared/table/AlertDialog'
 import { DialogTitle } from 'components/shared/DialogTitle'
 import Axios from 'constants/functions/Axios'
@@ -13,7 +14,13 @@ import useWeb from 'hooks/useWeb'
 import useNotify from 'hooks/useNotify'
 import { CustomButton } from 'styles'
 import { exportElementPdf, PaperSize, paperHeightPx, paperWidthPx, waitForImages } from 'utils/pdf'
+import { handleReceiptPrint, initQzTray } from 'utils/printer'
+import { currencyFormat, timeFormat } from 'utils'
 import { IInvoiceData, InvoiceDocument } from './InvoiceDocument'
+
+// Printed on the receipt; capitalised, so a reprint never opens the cash
+// drawer (the receipt does that only for 'cash')
+const receiptMethod = { cash: 'Cash', transfer: 'Transfer', loan: 'Loan', later: 'Credit' }
 
 const papers: { value: PaperSize, label: string, size: string }[] = [
   { value: 'A4', label: 'A4', size: '210 × 297 mm' },
@@ -23,7 +30,15 @@ const papers: { value: PaperSize, label: string, size: string }[] = [
 // "Export Invoice" for one sale (paymentId) or a group payment (groupId): a
 // dialog to pick A4 / A5, preview, then Print or Save PDF. Shows nothing
 // unless Store Config › Soft Invoice is turned on.
-export const SoftInvoiceActions = ({ paymentId, groupId, style }: { paymentId?: string | null, groupId?: string | null, style?: CSSProperties }) => {
+// `variant='icon'` is a small print icon for table rows: it loads nothing
+// until clicked, then says so if Soft Invoice is off.
+// `variant='auto'` has no button: it opens the dialog as soon as it's shown
+// (e.g. right after collecting a payment) and calls onClose when it's done,
+// or straight away when Soft Invoice is off.
+export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'button', onClose }: { paymentId?: string | null, groupId?: string | null, style?: CSSProperties, variant?: 'button' | 'icon' | 'auto', onClose?: () => void }) => {
+  const isAuto = variant === 'auto'
+  // Both load on demand rather than ahead
+  const isIcon = variant === 'icon' || isAuto
   const { theme } = useTheme()
   const { width } = useWeb()
   const { notify } = useNotify()
@@ -33,7 +48,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style }: { paymentId?: 
   const [loading, setLoading] = useState(false)
   const [paper, setPaper] = useState<PaperSize>('A4')
   const [defaultPaper, setDefaultPaper] = useState<PaperSize>('A4')
-  const [busy, setBusy] = useState<'print' | 'pdf' | null>(null)
+  const [busy, setBusy] = useState<'print' | 'pdf' | 'receipt' | null>(null)
   const documentRef = useRef<HTMLDivElement>(null)
   const url = groupId ? `/sale/payment/invoice/group/${groupId}` : paymentId ? `/sale/payment/invoice/${paymentId}` : null
 
@@ -49,6 +64,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style }: { paymentId?: 
   useEffect(() => {
     setData(null)
     setEnabled(false)
+    if (isIcon) return
     load()
       .then((result) => {
         setEnabled(!!result?.setting?.enabled)
@@ -60,12 +76,45 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style }: { paymentId?: 
 
   // Opening reloads the sale so the invoice shows it as it is now
   const handleOpen = () => {
+    if (isIcon) {
+      // Not loaded yet: learn the setting first, open only when it's on
+      setLoading(true)
+      load()
+        .then((result) => {
+          if (!result?.setting?.enabled) {
+            // Asked for: say why nothing opens; shown by itself: just stop
+            if (isAuto) return onClose?.()
+            return notify('Soft Invoice is turned off (Store › Printing)', 'error')
+          }
+          setEnabled(true)
+          setPaper(result.setting.paperSize || 'A4')
+          setOpen(true)
+        })
+        .catch((err) => {
+          notify(err?.response?.data?.msg || 'Could not load the invoice', 'error')
+          if (isAuto) onClose?.()
+        })
+        .finally(() => setLoading(false))
+      return
+    }
     setPaper(defaultPaper)
     setOpen(true)
     setLoading(true)
     load()
       .catch((err) => notify(err?.response?.data?.msg || 'Could not load the invoice', 'error'))
       .finally(() => setLoading(false))
+  }
+
+  // Auto: open once it's shown, for its sale
+  useEffect(() => {
+    if (isAuto && url) handleOpen()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuto, url])
+
+  const closeDialog = () => {
+    if (busy) return
+    setOpen(false)
+    onClose?.()
   }
 
   const invoiceNo = data?.group?.invoice || data?.payment?.invoice || 'invoice'
@@ -98,7 +147,48 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style }: { paymentId?: 
       .finally(() => setBusy(null))
   }
 
-  if (!enabled || !url) return null
+  // The customer receipt on the thermal receipt printer (QZ Tray), as at
+  // Cashing; one sale only
+  const handleReceipt = async () => {
+    const sale = data?.payment
+    if (busy || !sale || data?.group) return
+    setBusy('receipt')
+    try {
+      const setting = (await Axios({ method: 'GET', url: '/organize/store/getTelegramSetting' }))?.data?.data || {}
+      if (!setting.receiptPrinterName) throw new Error('No receipt printer is set (Store › Printing)')
+      await initQzTray().catch(() => { throw new Error('Receipt printing is not available on this device') })
+      const [discount] = sale.discounts || []
+      const [tax] = sale.services || []
+      await handleReceiptPrint({
+        name: data?.store?.name,
+        invoice: sale.invoice,
+        cashier: sale.createdBy?.username,
+        createdAt: timeFormat(sale.createdAt, 'YYYY-MM-DD HH:mm'),
+        transactions: (sale.transactions || []).map((item) => ({
+          item: item.product?.name?.English ?? item.description,
+          qty: item.quantity,
+          disc: currencyFormat(item.discount?.value, item.discount?.type, 0, true) + (item.discount?.isFixed ? ' Fixed' : ''),
+          price: currencyFormat(item.price, item.currency, 0, true),
+          total: currencyFormat(item.total?.value, item.total?.currency, 0, true),
+          options: (item.options || []).map((option) => ({ name: option.property?.name?.English, value: option.name?.English })),
+        })),
+        subtotal: currencyFormat(sale.subtotal?.USD, 'USD', 0, true),
+        discount: currencyFormat(discount?.value, discount?.type, 0, true) + (discount?.isFixed ? ' Fixed' : ''),
+        tax: currencyFormat(tax?.value, tax?.type, 0, true),
+        total: currencyFormat(sale.total?.value, sale.total?.currency, 0, true),
+        address: data?.store?.address,
+        footer: data?.store?.other,
+        paymentMethod: receiptMethod[sale.paymentMethod] || sale.paymentMethod,
+      } as any, setting.receiptPrinterName, setting.receiptPrinterCharPerLine || 48)
+      notify('Receipt sent to the printer', 'success')
+    } catch (err: any) {
+      notify(err?.response?.data?.msg || err?.message || 'Could not print the receipt', 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  if (!url || (!isIcon && !enabled)) return null
 
   // The preview is the real document, scaled down to fit the dialog
   const previewWidth = width < 1024 ? Math.min(width - 80, 360) : 360
@@ -106,21 +196,39 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style }: { paymentId?: 
 
   return (
     <>
-      <CustomButton
-        styled={theme}
-        onClick={handleOpen}
-        style={{ backgroundColor: `${theme.color.info}22`, color: theme.color.info, width: '100%', ...style }}
-      >
-        <DescriptionRoundedIcon style={{ fontSize: 19, marginRight: 5 }} />
-        Export&nbsp;Invoice
-      </CustomButton>
+      {isAuto ? null : isIcon ? (
+        <Tooltip title='Export Invoice'>
+          <span>
+            <IconButton
+              size='small'
+              disabled={loading && !open}
+              onClick={(event) => {
+                event.stopPropagation()
+                handleOpen()
+              }}
+              style={{ backgroundColor: `${theme.color.info}22`, borderRadius: theme.radius.primary, color: theme.color.info, ...style }}
+            >
+              {loading && !open ? <CircularProgress size={16} style={{ color: theme.color.info }} /> : <PrintRoundedIcon style={{ fontSize: 18 }} />}
+            </IconButton>
+          </span>
+        </Tooltip>
+      ) : (
+        <CustomButton
+          styled={theme}
+          onClick={handleOpen}
+          style={{ backgroundColor: `${theme.color.info}22`, color: theme.color.info, width: '100%', ...style }}
+        >
+          <DescriptionRoundedIcon style={{ fontSize: 19, marginRight: 5 }} />
+          Export&nbsp;Invoice
+        </CustomButton>
+      )}
 
       {/* AlertDialog leaves an empty <div> where it's placed, which would take
           a slot (and a gap) in the button row; the dialog itself opens over
           the page, so the placeholder can be hidden */}
       <span style={{ display: 'none' }}>
-      <AlertDialog isOpen={open} handleClose={() => !busy && setOpen(false)}>
-        <DialogTitle title={`Export Invoice${data ? ` · ${invoiceNo}` : ''}`} onClose={() => !busy && setOpen(false)} />
+      <AlertDialog isOpen={open} handleClose={closeDialog}>
+        <DialogTitle title={`Export Invoice${data ? ` · ${invoiceNo}` : ''}`} onClose={closeDialog} />
         <div style={{ display: 'flex', flexDirection: width < 1024 ? 'column' : 'row', gap: 20, padding: '0 20px 20px 20px', boxSizing: 'border-box' }}>
           {/* Preview */}
           <div
@@ -190,6 +298,18 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style }: { paymentId?: 
               {busy === 'pdf' ? <CircularProgress size={14} style={{ color: theme.color.error, marginRight: 6 }} /> : <PictureAsPdfRoundedIcon style={{ fontSize: 19, marginRight: 6 }} />}
               Save&nbsp;PDF
             </CustomButton>
+            {/* The small thermal receipt, for one sale */}
+            {data?.payment && !data?.group && (
+              <CustomButton
+                styled={theme}
+                onClick={handleReceipt}
+                disabled={loading || !!busy}
+                style={{ backgroundColor: `${theme.color.warning}22`, color: theme.color.warning, width: '100%' }}
+              >
+                {busy === 'receipt' ? <CircularProgress size={14} style={{ color: theme.color.warning, marginRight: 6 }} /> : <ReceiptRoundedIcon style={{ fontSize: 19, marginRight: 6 }} />}
+                Print&nbsp;Receipt
+              </CustomButton>
+            )}
           </div>
         </div>
       </AlertDialog>
