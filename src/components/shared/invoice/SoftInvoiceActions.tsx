@@ -1,4 +1,5 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useReactToPrint } from 'react-to-print'
 import { CircularProgress } from '@mui/material'
 import PrintRoundedIcon from '@mui/icons-material/PrintRounded'
@@ -194,11 +195,14 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style }: { paymentId?: 
       </AlertDialog>
       </span>
 
-      {/* Full size, off screen: what is printed and captured into the PDF */}
-      {open && data && (
+      {/* Full size, off screen: what is printed and captured into the PDF.
+          It goes straight into <body>: inside the page, parent styles such as
+          Cashing's "& span { color }" would recolor the invoice's text */}
+      {open && data && createPortal(
         <div style={{ position: 'fixed', left: -10000, top: 0 }} aria-hidden>
           <InvoiceDocument ref={documentRef} data={data} paperSize={paper} />
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   )

@@ -174,8 +174,26 @@ export const PriceHistoryPanel = ({ customer, product, cartProducts = [] }: IPri
     ),
     quantity: row.quantity,
     price: <b>{nowrap(currencyFormat(row.price, row.currency))}</b>,
-    discount: nowrap(discountOf(row.discount)),
-    total: nowrap(currencyFormat(row.total?.value, row.total?.currency)),
+    // The item's own discount, then any discount on the whole invoice
+    discount: (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+        {(row.discount?.value || !row.invoiceDiscounts?.length) && nowrap(discountOf(row.discount))}
+        {(row.invoiceDiscounts || []).map((discount, index) => (
+          <span key={index} style={{ fontSize: 12, color: theme.text.tertiary, whiteSpace: 'nowrap' }}>Invoice {discountOf(discount)}</span>
+        ))}
+      </div>
+    ),
+    // After the invoice discount; the line's own total above it when it differs
+    total: (() => {
+      const net = row.netTotal || row.total
+      const reduced = Math.abs((net?.value || 0) - (row.total?.value || 0)) > 0.0001
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+          {reduced && <span style={{ fontSize: 12, color: theme.text.tertiary, textDecoration: 'line-through', whiteSpace: 'nowrap' }}>{currencyFormat(row.total?.value, row.total?.currency)}</span>}
+          {nowrap(currencyFormat(net?.value, net?.currency))}
+        </div>
+      )
+    })(),
   }))
 
   const emptyText = picked

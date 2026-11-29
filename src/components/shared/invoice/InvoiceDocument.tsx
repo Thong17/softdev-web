@@ -15,12 +15,6 @@ const L = {
   phone: 'ទូរស័ព្ទ / Phone',
   taxId: 'លេខ VATTIN / Tax ID',
   address: 'អាសយដ្ឋាន / Address',
-  no: 'ល.រ / No',
-  description: 'បរិយាយ / Description',
-  qty: 'ចំនួន / Qty',
-  unitPrice: 'តម្លៃរាយ / Unit Price',
-  discount: 'បញ្ចុះតម្លៃ / Discount',
-  amount: 'ទឹកប្រាក់ / Amount',
   subtotal: 'សរុបរង / Subtotal',
   invoiceDiscount: 'បញ្ចុះតម្លៃ / Discount',
   tax: 'ពន្ធ / Tax',
@@ -42,6 +36,22 @@ const L = {
   saleTotal: 'សរុបវិក្កយបត្រ / Sale total',
   thanks: 'សូមអរគុណ / Thank you',
 }
+
+// Item table headers: Khmer on top, English below
+const H = {
+  no: ['ល.រ', 'No'],
+  description: ['បរិយាយ', 'Description'],
+  qty: ['ចំនួន', 'Qty'],
+  unitPrice: ['តម្លៃរាយ', 'Unit Price'],
+  discount: ['បញ្ចុះតម្លៃ', 'Discount'],
+  amount: ['ទឹកប្រាក់', 'Amount'],
+}
+const header = ([khmer, english]: string[]) => (
+  <>
+    <div style={{ whiteSpace: 'nowrap' }}>{khmer}</div>
+    <div style={{ whiteSpace: 'nowrap', fontWeight: 'normal' }}>{english}</div>
+  </>
+)
 
 const methodLabel = {
   cash: 'សាច់ប្រាក់ / Cash',
@@ -202,12 +212,12 @@ export const InvoiceDocument = forwardRef(({ data, paperSize = 'A4' }: { data: I
       <table style={{ width: '100%', marginTop: small ? 12 : 18, borderCollapse: 'collapse' }}>
         <thead>
           <tr style={{ backgroundColor: '#222222', color: '#ffffff' }}>
-            <th style={{ ...center, width: small ? 44 : 56, borderBottom: 'none', whiteSpace: 'nowrap' }}>{L.no}</th>
-            <th style={{ ...cell, textAlign: 'left', borderBottom: 'none' }}>{L.description}</th>
-            <th style={{ ...center, width: small ? 44 : 56, borderBottom: 'none', whiteSpace: 'nowrap' }}>{L.qty}</th>
-            <th style={{ ...right, borderBottom: 'none' }}>{L.unitPrice}</th>
-            <th style={{ ...right, borderBottom: 'none' }}>{L.discount}</th>
-            <th style={{ ...right, borderBottom: 'none' }}>{L.amount}</th>
+            <th style={{ ...center, width: small ? 44 : 56, borderBottom: 'none' }}>{header(H.no)}</th>
+            <th style={{ ...cell, textAlign: 'left', borderBottom: 'none' }}>{header(H.description)}</th>
+            <th style={{ ...center, width: small ? 44 : 56, borderBottom: 'none' }}>{header(H.qty)}</th>
+            <th style={{ ...right, borderBottom: 'none' }}>{header(H.unitPrice)}</th>
+            <th style={{ ...right, borderBottom: 'none' }}>{header(H.discount)}</th>
+            <th style={{ ...right, borderBottom: 'none' }}>{header(H.amount)}</th>
           </tr>
         </thead>
         <tbody>

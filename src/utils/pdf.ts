@@ -11,7 +11,7 @@ export const paperHeightPx: Record<PaperSize, number> = { A4: 1123, A5: 794 }
 // draws the text (Khmer included), so the PDF looks exactly like the screen.
 // Long documents continue on extra pages.
 export const exportElementPdf = async (element: HTMLElement, filename: string, paperSize: PaperSize = 'A4') => {
-  const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff' })
+  const canvas = await html2canvas(element, { scale: 3, useCORS: true, backgroundColor: '#ffffff' })
   const pdf = new jsPDF('p', 'mm', paperSize.toLowerCase())
   const pageWidth = pdf.internal.pageSize.getWidth()
   const pageHeight = pdf.internal.pageSize.getHeight()

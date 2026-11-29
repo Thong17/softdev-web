@@ -430,7 +430,7 @@ export const SaleBreakdownDialog = ({ type, query, onClose }: { type: BreakdownT
       </div>
 
       {/* Each source; a click lists what's behind it */}
-      <div style={{ ...box, padding: 5, opacity: summaryLoading ? 0.5 : 1, transition: 'opacity 0.15s' }}>
+      <div style={{ ...box, padding: 5, overflowX: 'auto', opacity: summaryLoading ? 0.5 : 1, transition: 'opacity 0.15s' }}>
         {summaryError ? (
           <div style={{ padding: 15, textAlign: 'center', fontSize: 13, color: theme.color.error }}>
             <div>{summaryError}</div>
@@ -585,7 +585,8 @@ export const SaleBreakdownDialog = ({ type, query, onClose }: { type: BreakdownT
           overflow: narrow ? 'auto' : 'hidden',
         }}
       >
-        <div style={{ width: narrow ? '100%' : 350, flex: 'none', overflowY: narrow ? 'visible' : 'auto' }}>
+        {/* Only the sources table scrolls sideways, not the whole column */}
+        <div style={{ width: narrow ? '100%' : 350, flex: 'none', overflowY: narrow ? 'visible' : 'auto', overflowX: 'hidden' }}>
           {calculation}
         </div>
         {listing}

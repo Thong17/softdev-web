@@ -611,6 +611,12 @@ export const languages = {
     DISCOUNT_PERCENT: 'Discount (%)',
     CUSTOMERS: 'Customers',
     TICKET: 'Ticket',
+    // Customer filters
+    NO_PURCHASE_IN: 'No purchase in',
+    DAYS: 'days',
+    OWING: 'Owing',
+    OWING_ONLY: 'Owing only',
+    TIERS: 'Tiers',
   },
   Khmer: {
     TEST: 'សាកល្បង',
@@ -1246,5 +1252,11 @@ export const languages = {
     DISCOUNT_PERCENT: 'បញ្ចុះតម្លៃ (%)',
     CUSTOMERS: 'អតិថិជន',
     TICKET: 'លេខរង់ចាំ',
+    // Customer filters
+    NO_PURCHASE_IN: 'មិនបានទិញក្នុងរយៈពេល',
+    DAYS: 'ថ្ងៃ',
+    OWING: 'ជំពាក់',
+    OWING_ONLY: 'តែអ្នកជំពាក់',
+    TIERS: 'ថ្នាក់',
   }
 }

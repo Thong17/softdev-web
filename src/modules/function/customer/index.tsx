@@ -266,7 +266,7 @@ export const CustomerRM = () => {
               whiteSpace: 'nowrap',
             }}
           >
-            No purchase in
+            {language['NO_PURCHASE_IN']}
             <input
               type='text'
               inputMode='numeric'
@@ -284,16 +284,16 @@ export const CustomerRM = () => {
                 fontSize: 14,
               }}
             />
-            days
+            {language['DAYS']}
           </label>
           {/* Only customers with a Pay Later balance */}
           <label style={{ ...filterBox, gap: 2, cursor: 'pointer' }}>
-            Owing
+            {language['OWING']}
             <Switch
               size='small'
               checked={queryParams.get('owing') === 'true'}
               onChange={(event) => handleQuery({ owing: event.target.checked ? 'true' : '' })}
-              inputProps={{ 'aria-label': 'Owing only' }}
+              inputProps={{ 'aria-label': language['OWING_ONLY'] }}
               sx={{
                 '& .MuiSwitch-switchBase.Mui-checked': { color: theme.color.info },
                 '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: theme.color.info, opacity: 0.5 },
@@ -302,23 +302,23 @@ export const CustomerRM = () => {
             />
           </label>
           <div style={filterBox}>
-            Tier
+            {language['TIER']}
             <MiniSelectField
               name='tier'
               width={100}
               value={queryParams.get('tier') || 'all'}
-              options={[{ label: 'All', value: 'all' }, ...tiers.map((tier) => ({ label: tier.name, value: tier._id }))]}
+              options={[{ label: language['ALL'], value: 'all' }, ...tiers.map((tier) => ({ label: tier.name, value: tier._id }))]}
               onChange={(event) => handleQuery({ tier: event.target.value === 'all' ? '' : event.target.value })}
             />
           </div>
           <div style={filterBox}>
-            Group
+            {language['GROUP']}
             {/* The select hides an empty value, so "All" is 'all' and maps to no filter */}
             <MiniSelectField
               name='group'
               width={110}
               value={queryParams.get('group') || 'all'}
-              options={[{ label: 'All', value: 'all' }, ...groups.map((group) => ({ label: group, value: group }))]}
+              options={[{ label: language['ALL'], value: 'all' }, ...groups.map((group) => ({ label: group, value: group }))]}
               onChange={(event) => handleQuery({ group: event.target.value === 'all' ? '' : event.target.value })}
             />
           </div>
@@ -327,7 +327,7 @@ export const CustomerRM = () => {
             onClick={() => navigate('/function/customer/tier')}
             style={{ marginLeft: 10, backgroundColor: `${theme.color.info}22`, color: theme.color.info }}
           >
-            Tiers
+            {language['TIERS']}
           </CustomButton>
           {privilege?.create && (
             <CustomButton
