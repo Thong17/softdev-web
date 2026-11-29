@@ -35,7 +35,8 @@ export const PreviewTable = ({
                     fontWeight: 600,
                     borderBottom: '2px solid #00000022',
                     borderTop: '2px solid #00000022',
-                    backgroundColor: 'none'
+                    backgroundColor: 'none',
+                    whiteSpace: 'nowrap',
                   }}
                   key={column.id}
                   align={column.align}

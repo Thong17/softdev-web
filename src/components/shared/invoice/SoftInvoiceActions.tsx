@@ -12,6 +12,7 @@ import Axios from 'constants/functions/Axios'
 import useTheme from 'hooks/useTheme'
 import useWeb from 'hooks/useWeb'
 import useNotify from 'hooks/useNotify'
+import useLanguage from 'hooks/useLanguage'
 import { CustomButton } from 'styles'
 import { exportElementPdf, PaperSize, paperHeightPx, paperWidthPx, waitForImages } from 'utils/pdf'
 import { handleReceiptPrint, initQzTray } from 'utils/printer'
@@ -42,6 +43,8 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
   const { theme } = useTheme()
   const { width } = useWeb()
   const { notify } = useNotify()
+  const { language } = useLanguage()
+  const t = (key: string, fallback: string) => (language[key] as string) || fallback
   const [data, setData] = useState<IInvoiceData | null>(null)
   const [enabled, setEnabled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -84,14 +87,14 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
           if (!result?.setting?.enabled) {
             // Asked for: say why nothing opens; shown by itself: just stop
             if (isAuto) return onClose?.()
-            return notify('Soft Invoice is turned off (Store › Printing)', 'error')
+            return notify(t('SOFT_INVOICE_OFF', 'Soft Invoice is turned off (Store › Printing)'), 'error')
           }
           setEnabled(true)
           setPaper(result.setting.paperSize || 'A4')
           setOpen(true)
         })
         .catch((err) => {
-          notify(err?.response?.data?.msg || 'Could not load the invoice', 'error')
+          notify(err?.response?.data?.msg || t('COULD_NOT_LOAD_INVOICE', 'Could not load the invoice'), 'error')
           if (isAuto) onClose?.()
         })
         .finally(() => setLoading(false))
@@ -101,7 +104,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
     setOpen(true)
     setLoading(true)
     load()
-      .catch((err) => notify(err?.response?.data?.msg || 'Could not load the invoice', 'error'))
+      .catch((err) => notify(err?.response?.data?.msg || t('COULD_NOT_LOAD_INVOICE', 'Could not load the invoice'), 'error'))
       .finally(() => setLoading(false))
   }
 
@@ -127,7 +130,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
     onAfterPrint: () => setBusy(null),
     onPrintError: () => {
       setBusy(null)
-      notify('Could not open the print window', 'error')
+      notify(t('COULD_NOT_OPEN_PRINT', 'Could not open the print window'), 'error')
     },
   })
 
@@ -143,7 +146,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
     const element = documentRef.current
     waitForImages(element)
       .then(() => exportElementPdf(element, `${invoiceNo}.pdf`, paper))
-      .catch((err) => notify(err?.message || 'Could not create the PDF', 'error'))
+      .catch((err) => notify(err?.message || t('COULD_NOT_CREATE_PDF', 'Could not create the PDF'), 'error'))
       .finally(() => setBusy(null))
   }
 
@@ -155,8 +158,8 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
     setBusy('receipt')
     try {
       const setting = (await Axios({ method: 'GET', url: '/organize/store/getTelegramSetting' }))?.data?.data || {}
-      if (!setting.receiptPrinterName) throw new Error('No receipt printer is set (Store › Printing)')
-      await initQzTray().catch(() => { throw new Error('Receipt printing is not available on this device') })
+      if (!setting.receiptPrinterName) throw new Error(t('NO_RECEIPT_PRINTER', 'No receipt printer is set (Store › Printing)'))
+      await initQzTray().catch(() => { throw new Error(t('RECEIPT_PRINTING_UNAVAILABLE', 'Receipt printing is not available on this device')) })
       const [discount] = sale.discounts || []
       const [tax] = sale.services || []
       await handleReceiptPrint({
@@ -180,9 +183,9 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
         footer: data?.store?.other,
         paymentMethod: receiptMethod[sale.paymentMethod] || sale.paymentMethod,
       } as any, setting.receiptPrinterName, setting.receiptPrinterCharPerLine || 48)
-      notify('Receipt sent to the printer', 'success')
+      notify(t('RECEIPT_SENT', 'Receipt sent to the printer'), 'success')
     } catch (err: any) {
-      notify(err?.response?.data?.msg || err?.message || 'Could not print the receipt', 'error')
+      notify(err?.response?.data?.msg || err?.message || t('COULD_NOT_PRINT_RECEIPT', 'Could not print the receipt'), 'error')
     } finally {
       setBusy(null)
     }
@@ -197,7 +200,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
   return (
     <>
       {isAuto ? null : isIcon ? (
-        <Tooltip title='Export Invoice'>
+        <Tooltip title={t('EXPORT_INVOICE', 'Export Invoice')}>
           <span>
             <IconButton
               size='small'
@@ -219,7 +222,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
           style={{ backgroundColor: `${theme.color.info}22`, color: theme.color.info, width: '100%', ...style }}
         >
           <DescriptionRoundedIcon style={{ fontSize: 19, marginRight: 5 }} />
-          Export&nbsp;Invoice
+          {t('EXPORT_INVOICE', 'Export Invoice')}
         </CustomButton>
       )}
 
@@ -228,7 +231,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
           the page, so the placeholder can be hidden */}
       <span style={{ display: 'none' }}>
       <AlertDialog isOpen={open} handleClose={closeDialog}>
-        <DialogTitle title={`Export Invoice${data ? ` · ${invoiceNo}` : ''}`} onClose={closeDialog} />
+        <DialogTitle title={`${t('EXPORT_INVOICE', 'Export Invoice')}${data ? ` · ${invoiceNo}` : ''}`} onClose={closeDialog} />
         <div style={{ display: 'flex', flexDirection: width < 1024 ? 'column' : 'row', gap: 20, padding: '0 20px 20px 20px', boxSizing: 'border-box' }}>
           {/* Preview */}
           <div
@@ -254,7 +257,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
 
           {/* Paper size and actions */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 220 }}>
-            <span style={{ color: theme.text.secondary, fontSize: 14 }}>Paper size</span>
+            <span style={{ color: theme.text.secondary, fontSize: 14 }}>{t('PAPER_SIZE', 'Paper size')}</span>
             {papers.map((option) => {
               const active = paper === option.value
               return (
@@ -287,7 +290,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
               style={{ backgroundColor: `${theme.color.info}22`, color: theme.color.info, width: '100%' }}
             >
               {busy === 'print' ? <CircularProgress size={14} style={{ color: theme.color.info, marginRight: 6 }} /> : <PrintRoundedIcon style={{ fontSize: 19, marginRight: 6 }} />}
-              Print
+              {t('PRINT', 'Print')}
             </CustomButton>
             <CustomButton
               styled={theme}
@@ -296,7 +299,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
               style={{ backgroundColor: `${theme.color.error}22`, color: theme.color.error, width: '100%' }}
             >
               {busy === 'pdf' ? <CircularProgress size={14} style={{ color: theme.color.error, marginRight: 6 }} /> : <PictureAsPdfRoundedIcon style={{ fontSize: 19, marginRight: 6 }} />}
-              Save&nbsp;PDF
+              {t('SAVE_PDF', 'Save PDF')}
             </CustomButton>
             {/* The small thermal receipt, for one sale */}
             {data?.payment && !data?.group && (
@@ -307,7 +310,7 @@ export const SoftInvoiceActions = ({ paymentId, groupId, style, variant = 'butto
                 style={{ backgroundColor: `${theme.color.warning}22`, color: theme.color.warning, width: '100%' }}
               >
                 {busy === 'receipt' ? <CircularProgress size={14} style={{ color: theme.color.warning, marginRight: 6 }} /> : <ReceiptRoundedIcon style={{ fontSize: 19, marginRight: 6 }} />}
-                Print&nbsp;Receipt
+                {t('PRINT_RECEIPT', 'Print Receipt')}
               </CustomButton>
             )}
           </div>

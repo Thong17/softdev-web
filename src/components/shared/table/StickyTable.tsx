@@ -102,7 +102,8 @@ export const StickyTable = ({
                     style={{
                       minWidth: column.minWidth,
                       maxWidth: column.maxWidth,
-                      whiteSpace: column.noWrap ? 'nowrap' : undefined,
+                      // Headers never wrap (Khmer labels included)
+                      whiteSpace: 'nowrap',
                     }}
                     key={column.id}
                     align={column.align}

@@ -43,7 +43,8 @@ export const InvoiceTable = ({
                     textTransform: 'none',
                     border: 'none',
                     lineHeight: 0,
-                    padding: '18px 0 13px 0'
+                    padding: '18px 0 13px 0',
+                    whiteSpace: 'nowrap',
                   }}
                   key={column.id}
                   align={column.align}
