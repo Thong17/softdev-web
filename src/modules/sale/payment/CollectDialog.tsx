@@ -13,6 +13,7 @@ import useNotify from 'hooks/useNotify'
 import { currencyFormat, timeFormat } from 'utils'
 import useLanguage from 'hooks/useLanguage'
 import { SoftInvoiceActions } from 'components/shared/invoice/SoftInvoiceActions'
+import { RequiredMark } from 'components/shared/form/RequiredMark'
 
 // Records money received towards a Pay Later sale (cash or transfer). Any
 // amount up to what's owed; extra cash is given back as change. An optional
@@ -150,7 +151,7 @@ export const CollectDialog = ({ payment, onClose, onCollected }: { payment: any 
           ? <div style={{ flex: 1, minHeight: 160 }}><CashForm key={formKey} onChange={setCashes} emptyText={null} /></div>
           : (
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-              <span style={{ fontSize: 12, color: theme.text.tertiary }}>{language['AMOUNT_RECEIVED_USD']}</span>
+              <span style={{ fontSize: 12, color: theme.text.tertiary }}>{language['AMOUNT_RECEIVED_USD']}<RequiredMark /></span>
               <input
                 type='number'
                 min='0'

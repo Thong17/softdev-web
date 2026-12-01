@@ -161,6 +161,7 @@ export const OptionForm = ({
             name='name'
             err={errors?.name}
             describe={language['OPTION']}
+            required
             defaultValue={getValues('name')}
             onChange={handleLocaleChange}
           />

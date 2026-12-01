@@ -129,6 +129,7 @@ export const CustomerOptionForm = ({ dialog, setDialog, defaultValues, theme }: 
             name='name'
             err={errors?.name}
             describe={language['OPTION']}
+            required
             defaultValue={getValues('name')}
             onChange={handleLocaleChange}
           />

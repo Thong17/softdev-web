@@ -121,6 +121,7 @@ export const WriteOffDialog = ({ dialog, setDialog, defaultValues, data, onReloa
                   <SelectField
                     defaultValue={(fields[key] as any)?.writeOffType}
                     label={language['WRITE_OFF_TYPE']}
+                    required
                     options={writeOffTypeOptions}
                     err={errors?.writeOffType?.message}
                     {...register(`transactions.${key}.writeOffType`)}
@@ -132,6 +133,7 @@ export const WriteOffDialog = ({ dialog, setDialog, defaultValues, data, onReloa
                       type='number'
                       step='any'
                       label={language['REMAINING_COST']}
+                      required
                       err={errors?.remainingCost?.message}
                       {...register(`transactions.${key}.remainingCost`)}
                       icon={
@@ -170,6 +172,7 @@ export const WriteOffDialog = ({ dialog, setDialog, defaultValues, data, onReloa
                       type='number'
                       step='any'
                       label={language['NEW_PRICE']}
+                      required
                       err={errors?.newPrice?.message}
                       {...register(`transactions.${key}.newPrice`)}
                       icon={

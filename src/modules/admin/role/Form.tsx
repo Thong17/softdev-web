@@ -106,6 +106,7 @@ export const RoleForm = ({ defaultValues, id }: any) => {
               onChange={handleChangeRole}
               err={errors?.name}
               describe={language['ROLE']}
+              required
               name='name'
               defaultValue={getValues('name')}
             />

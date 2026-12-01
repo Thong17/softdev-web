@@ -214,6 +214,7 @@ export const Form = ({
         <div style={{ gridArea: 'cost' }}>
           <CurrencyField
             label={language['COST']}
+            required
             err={errors?.cost?.message || errors?.currency?.message}
             {...register('cost')}
             currency={{ value: currency, ...register('currency') }}
@@ -246,6 +247,7 @@ export const Form = ({
             type='number'
             step='any'
             label={language['QUANTITY']}
+            required
             err={errors?.quantity?.message}
             {...register('quantity')}
           />

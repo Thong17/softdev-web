@@ -3,7 +3,7 @@ import { Section } from '../Section'
 import { DetailField, TextField } from '.'
 import { useEffect, useState } from 'react'
 
-export const LocaleField = ({ name, onChange, describe, defaultValue, err, ...prop }: any) => {
+export const LocaleField = ({ name, onChange, describe, defaultValue, err, required, ...prop }: any) => {
   const [localeField, setLocaleField] = useState(defaultValue || {})
   const langs = Object.keys(languages)
 
@@ -41,6 +41,7 @@ export const LocaleField = ({ name, onChange, describe, defaultValue, err, ...pr
               key={index}
               type='text'
               label={language}
+              required={required && language === 'English'}
               name={`${name}.${language}`}
               value={localeField[language] || ''}
               {...prop}
@@ -52,7 +53,7 @@ export const LocaleField = ({ name, onChange, describe, defaultValue, err, ...pr
   )
 }
 
-export const LocaleDetail = ({ name, onChange, describe, defaultValue, err, ...prop }: any) => {
+export const LocaleDetail = ({ name, onChange, describe, defaultValue, err, required, ...prop }: any) => {
   const [localeField, setLocaleField] = useState(defaultValue || {})
   const langs = Object.keys(languages)
 
@@ -86,6 +87,7 @@ export const LocaleDetail = ({ name, onChange, describe, defaultValue, err, ...p
               key={index}
               type='text'
               label={language}
+              required={required && language === 'English'}
               name={`${name}.${language}`}
               value={localeField[language] || ''}
               style={{ height: 39 }}

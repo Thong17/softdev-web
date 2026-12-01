@@ -399,6 +399,7 @@ export const LoanForm = ({ onChange, loanButtonRef, previewButtonRef, paymentId,
             step='any'
             err={errorsLoan?.duration?.value?.message || errorsLoan?.duration?.time?.message}
             label={language['INSTALMENT_DURATION']}
+            required
             {...register('duration.value')}
             disabled={formMode === 'checkout'}
             icon={
@@ -431,6 +432,7 @@ export const LoanForm = ({ onChange, loanButtonRef, previewButtonRef, paymentId,
             type='number'
             step='any'
             label={language['INTEREST']}
+            required
             err={errorsLoan?.interest?.value?.message || errorsLoan?.interest?.currency?.message}
             {...register('interest.value')}
             disabled={formMode === 'checkout'}

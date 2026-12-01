@@ -322,6 +322,7 @@ const ProductForm = ({ defaultValues, id }: any) => {
             search={true}
             value={category}
             label={language['CATEGORY']}
+            required
             options={categoryOption}
             err={errors?.category?.message}
             loading={statusListCategory === 'LOADING' ? true : false}
@@ -343,6 +344,7 @@ const ProductForm = ({ defaultValues, id }: any) => {
             search={true}
             value={brand}
             label={language['BRAND']}
+            required
             options={brandOption}
             err={errors?.brand?.message}
             loading={statusListBrand === 'LOADING' ? true : false}
@@ -363,6 +365,7 @@ const ProductForm = ({ defaultValues, id }: any) => {
             onChange={handleChangeProduct}
             err={errors?.name}
             describe={language['PRODUCT']}
+            required
             name='name'
             defaultValue={getValues('name')}
           />
@@ -370,6 +373,7 @@ const ProductForm = ({ defaultValues, id }: any) => {
         <div style={{ gridArea: 'price' }}>
           <CurrencyField
             label={language['PRICE']}
+            required
             err={errors?.price?.message || errors?.currency?.message}
             {...register('price')}
             currency={{ value: currency, ...register('currency') }}

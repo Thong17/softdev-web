@@ -138,6 +138,7 @@ const BrandForm = ({ defaultValues, id, onSaved, onCancel }: any) => {
             onChange={handleChangeBrand}
             err={errors?.name}
             describe={language['BRAND']}
+            required
             name='name'
             defaultValue={getValues('name')}
           />

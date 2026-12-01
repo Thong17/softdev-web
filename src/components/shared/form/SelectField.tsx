@@ -21,6 +21,7 @@ import { CustomMiniSelect, CustomSelect } from 'styles'
 import SearchIcon from '@mui/icons-material/Search'
 import ArrowDropDownRoundedIcon from '@mui/icons-material/ArrowDropDownRounded'
 import useLanguage from 'hooks/useLanguage'
+import { withMark } from './RequiredMark'
 
 export interface IOptions {
   value: any
@@ -51,7 +52,7 @@ const containsText = (text, searchText) => {
 const Input: ForwardRefRenderFunction<
   InputHTMLAttributes<HTMLSelectElement>,
   ISelectField
-> = ({ options, name, value, label, err, hint, loading, search = false, ...props }, ref) => {
+> = ({ options, name, value, label, err, hint, required, loading, search = false, ...props }, ref) => {
   const { theme } = useTheme()
   const { device } = useWeb()
   const { language } = useLanguage()
@@ -141,7 +142,7 @@ const Input: ForwardRefRenderFunction<
           <CircularProgress />
         )}
       </Select>
-      <label htmlFor={name}>{label}</label>
+      <label htmlFor={name}>{withMark(label, required)}</label>
       <div className='err'>{err}</div>
       <div className='hint'>{hint}</div>
     </CustomSelect>
@@ -151,7 +152,7 @@ const Input: ForwardRefRenderFunction<
 const MiniInput: ForwardRefRenderFunction<
   InputHTMLAttributes<HTMLSelectElement>,
   ISelectField
-> = ({ options, name, value, label, err, hint, loading, search = false, width = 68, containerStyle, ...props }, ref) => {
+> = ({ options, name, value, label, err, hint, required, loading, search = false, width = 68, containerStyle, ...props }, ref) => {
   const { theme } = useTheme()
   const { language } = useLanguage()
   const { device } = useWeb()
@@ -245,7 +246,7 @@ const MiniInput: ForwardRefRenderFunction<
           <CircularProgress />
         )}
       </Select>
-      <label htmlFor={name}>{label}</label>
+      <label htmlFor={name}>{withMark(label, required)}</label>
       <div className='err'>{err}</div>
       <div className='hint'>{hint}</div>
     </CustomMiniSelect>

@@ -135,6 +135,7 @@ const Config = () => {
                   <TextField
                     type='text'
                     label={language['API_KEY']}
+                    required
                     err={errors.telegramAPIKey?.message}
                     {...register('telegramAPIKey')}
                   />
@@ -143,6 +144,7 @@ const Config = () => {
                   <TextField
                     type='text'
                     label={language['CHAT_ID']}
+                    required
                     err={errors.telegramChatID?.message}
                     {...register('telegramChatID')}
                   />

@@ -155,6 +155,7 @@ export const UserProfile = () => {
             <TextField
               type='text'
               label={language['USERNAME']}
+              required
               err={errors.username?.message}
               {...register('username')}
             />

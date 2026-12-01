@@ -48,18 +48,21 @@ export const Register = () => {
       <form onSubmit={handleSubmit(form)}>
         <TextField
           label={language['USERNAME']}
+          required
           type='text'
           err={errors.username?.message}
           {...register('username')}
         />
         <TextField
           label={language['EMAIL']}
+          required
           type='email'
           err={errors.email?.message}
           {...register('email')}
         />
         <SelectField
           label={language['ROLE']}
+          required
           defaultValue=''
           options={roleOption}
           err={errors.role?.message}
@@ -69,12 +72,14 @@ export const Register = () => {
 
         <TextField
           label={language['PASSWORD']}
+          required
           type='password'
           err={errors.password?.message}
           {...register('password')}
         />
         <TextField
           label={language['CONFIRM_PASSWORD']}
+          required
           type='password'
           err={errors.confirm_password?.message}
           {...register('confirm_password')}

@@ -222,7 +222,7 @@ export const CustomerProfileForm = ({ id, defaultValues }: { id?: string, defaul
             <SelectField label={language['TYPE']} value={type || 'INDIVIDUAL'} options={customerTypeOptions} {...register('type')} />
           </div>
           <div style={{ gridArea: 'displayName' }}>
-            <TextField type='text' label={language['PHONE_NUMBER']} err={errors?.displayName?.message} {...register('displayName')} />
+            <TextField type='text' label={language['PHONE_NUMBER']} required err={errors?.displayName?.message} {...register('displayName')} />
           </div>
           <div style={{ gridArea: 'fullName' }}>
             <TextField type='text' label={language['FULL_NAME']} err={errors?.fullName?.message} {...register('fullName')} />

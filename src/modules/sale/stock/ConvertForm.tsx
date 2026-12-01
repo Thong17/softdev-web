@@ -27,6 +27,7 @@ import { IconButton, Tooltip } from '@mui/material'
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import { copyText } from 'utils/clipboard'
+import { RequiredMark } from 'components/shared/form/RequiredMark'
 import { currencyFormat, responsiveGrid } from 'utils'
 
 // One line of the product card: label, value, and a copy button that turns
@@ -317,7 +318,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
         {mode === 'existing' ? (
           <div>
             {/* Opens the product list (search and filters) to pick the target */}
-            <span style={{ fontSize: 13, color: theme.text.secondary }}>{language['CONVERT_TO']}</span>
+            <span style={{ fontSize: 13, color: theme.text.secondary }}>{language['CONVERT_TO']}<RequiredMark /></span>
             <div
               role='button'
               onClick={() => setPicking(true)}
@@ -414,6 +415,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
               <SelectField
                 search={true}
                 label={language['CATEGORY']}
+                required
                 value={newProduct.category}
                 options={categoryOptions}
                 err={errors.category}
@@ -424,6 +426,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
               <SelectField
                 search={true}
                 label={language['BRAND']}
+                required
                 value={newProduct.brand}
                 options={brandOptions}
                 err={errors.brand}
@@ -433,6 +436,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
             <div style={{ gridArea: 'product', marginTop: 20, marginBottom: 20 }}>
               <LocaleField
                 describe={language['PRODUCT']}
+                required
                 name='name'
                 err={errors.name}
                 defaultValue={newProduct.name}
@@ -442,6 +446,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
             <div style={{ gridArea: 'price' }}>
               <CurrencyField
                 label={language['PRICE']}
+                required
                 err={errors.price}
                 value={newProduct.price}
                 onChange={(event) => setNewProduct((prev) => ({ ...prev, price: event.target.value }))}
@@ -515,6 +520,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
               step='1'
               min='1'
               label={isMerge ? language['RATIO_MERGE_LABEL'] : language['RATIO_SPLIT_LABEL']}
+              required
               err={errors.ratio}
               value={ratio}
               onChange={(event) => setRatio(event.target.value)}
@@ -526,6 +532,7 @@ export const ConvertForm = ({ dialog, setDialog, product, stocks, theme, onConve
               step='1'
               min='1'
               label={isMerge ? language['NUMBER_TO_MAKE'] : language['NUMBER_TO_CONVERT']}
+              required
               err={errors.quantity}
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}

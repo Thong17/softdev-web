@@ -113,6 +113,7 @@ export const TransferForm = ({
           <TextField
             type='text'
             label={language['TITLE']}
+            required
             err={errors?.title?.message}
             {...register('title')}
           />

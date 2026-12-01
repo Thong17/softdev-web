@@ -154,6 +154,7 @@ export const RoleForm = ({ defaultValues, id }: any) => {
             <TextField
               type='text'
               label={language['USERNAME']}
+              required
               err={errors.username?.message}
               {...register('username')}
             />
@@ -162,6 +163,7 @@ export const RoleForm = ({ defaultValues, id }: any) => {
             <SelectField
               value={role}
               label={language['ROLE']}
+              required
               options={roleOption}
               err={errors.role?.message}
               loading={statusListRole === 'LOADING' ? true : false}
@@ -174,6 +176,7 @@ export const RoleForm = ({ defaultValues, id }: any) => {
               <TextField
                 {...secretInputProps(passwordVisible)}
                 label={id ? language['RESET_PASSWORD'] : language['PASSWORD']}
+                required={!id}
                 err={errors.password?.message}
                 icon={(
                   <Tooltip title={language['GENERATE_PASSWORD']}>

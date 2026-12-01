@@ -171,6 +171,7 @@ export const StructureForm = ({
           <TextField
             type='text'
             label={language['TITLE']}
+            required
             err={errors?.title?.message}
             {...register('title')}
           />
@@ -178,6 +179,7 @@ export const StructureForm = ({
         <div style={{ gridArea: 'price' }}>
           <CurrencyField
             label={language['PRICE']}
+            required
             err={errors?.price?.value?.message || errors?.price?.currency?.message || errors?.price?.duration?.message}
             {...register('price.value')}
             currency={{ name: 'price.currency', value: priceCurrency, options: currencyOptions, onChange: handleChangeSelect, width: 44 }}
@@ -189,6 +191,7 @@ export const StructureForm = ({
             type='number'
             step='any'
             label={language['LENGTH']}
+            required
             err={errors?.length?.message}
             {...register('length')}
           />
@@ -207,6 +210,7 @@ export const StructureForm = ({
             value={size}
             options={sizeOptions}
             label={language['SIZE']}
+            required
             err={errors?.size?.message}
             {...register('size')}
           />
@@ -216,6 +220,7 @@ export const StructureForm = ({
             value={direction}
             options={directionOptions}
             label={language['DIRECTION']}
+            required
             err={errors?.direction?.message}
             {...register('direction')}
           />
@@ -225,6 +230,7 @@ export const StructureForm = ({
             value={align}
             options={positionOptions}
             label={language['ALIGN']}
+            required
             err={errors?.align?.message}
             {...register('align')}
           />
@@ -234,6 +240,7 @@ export const StructureForm = ({
             value={justify}
             options={positionOptions}
             label={language['JUSTIFY']}
+            required
             err={errors?.justify?.message}
             {...register('justify')}
           />

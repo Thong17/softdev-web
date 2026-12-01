@@ -65,6 +65,7 @@ export const UserChangePassword = () => {
             <TextField
               {...secretInputProps()}
               label={language['CURRENT_PASSWORD']}
+              required
               err={errors.current_password?.message}
               {...register('current_password')}
             />
@@ -73,6 +74,7 @@ export const UserChangePassword = () => {
             <TextField
               {...secretInputProps()}
               label={language['NEW_PASSWORD']}
+              required
               err={errors.new_password?.message}
               {...register('new_password')}
             />
@@ -81,6 +83,7 @@ export const UserChangePassword = () => {
             <TextField
               {...secretInputProps()}
               label={language['CONFIRM_PASSWORD']}
+              required
               err={errors.confirm_password?.message}
               {...register('confirm_password')}
             />

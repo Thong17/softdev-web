@@ -128,6 +128,7 @@ const PromotionForm = ({ defaultValues, id }: any) => {
         <div style={{ gridArea: 'value' }}>
           <CurrencyField
             label={language['VALUE']}
+            required
             err={errors?.value?.message || errors?.type?.message}
             {...register('value')}
             icon={ isFixed ? <CheckBoxRoundedIcon onClick={handleToggleCheck} fontSize='small' /> : <CheckBoxOutlineBlankRoundedIcon style={{ color: theme.text.quaternary }} onClick={handleToggleCheck} fontSize='small' />}
@@ -138,6 +139,7 @@ const PromotionForm = ({ defaultValues, id }: any) => {
           <TextField
             type='datetime-local'
             label={language['START_AT']}
+            required
             err={errors?.startAt?.message}
             {...register('startAt')}
           />
@@ -146,6 +148,7 @@ const PromotionForm = ({ defaultValues, id }: any) => {
           <TextField
             type='datetime-local'
             label={language['EXPIRE_AT']}
+            required
             err={errors?.expireAt?.message}
             {...register('expireAt')}
           />

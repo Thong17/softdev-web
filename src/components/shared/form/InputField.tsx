@@ -7,7 +7,10 @@ import {
 } from 'react'
 import { CustomInput, CustomMiniInput } from 'styles'
 import useWeb from 'hooks/useWeb'
+import { withMark } from './RequiredMark'
 
+// required: adds a red * after the label (the input itself isn't marked
+// required, so the browser never shows its own validation popup)
 interface ITextInput extends InputHTMLAttributes<HTMLInputElement> {
   label?: string
   err?: string
@@ -22,7 +25,7 @@ interface IDetailInput extends InputHTMLAttributes<HTMLTextAreaElement> {
 }
 
 export const Input: ForwardRefRenderFunction<HTMLInputElement, ITextInput> = (
-  { label, err, hint, icon, ...props },
+  { label, err, hint, icon, required, ...props },
   ref
 ) => {
   const { theme } = useTheme()
@@ -37,7 +40,7 @@ export const Input: ForwardRefRenderFunction<HTMLInputElement, ITextInput> = (
         className={err && 'input-error'}
         {...props}
       />
-      <label>{label}</label>
+      <label>{withMark(label, required)}</label>
       <div className='err'>{err}</div>
       <div className='hint'>{hint}</div>
       <div className="icon" style={{ zIndex: 10, cursor: 'pointer' }}>{icon}</div>
@@ -46,7 +49,7 @@ export const Input: ForwardRefRenderFunction<HTMLInputElement, ITextInput> = (
 }
 
 export const MiniInput: ForwardRefRenderFunction<HTMLInputElement, ITextInput> = (
-  { label, err, hint, icon, ...props },
+  { label, err, hint, icon, required, ...props },
   ref
 ) => {
   const { theme } = useTheme()
@@ -61,7 +64,7 @@ export const MiniInput: ForwardRefRenderFunction<HTMLInputElement, ITextInput> =
         className={err && 'input-error'}
         {...props}
       />
-      <label>{label}</label>
+      <label>{withMark(label, required)}</label>
       <div className='err'>{err}</div>
       <div className='hint'>{hint}</div>
       <div className="icon" style={{ zIndex: 10, cursor: 'pointer' }}>{icon}</div>
@@ -120,7 +123,7 @@ export const Nano: ForwardRefRenderFunction<HTMLInputElement, ITextInput> = (
   )
 }
 
-export const Detail: ForwardRefRenderFunction<HTMLTextAreaElement, IDetailInput> = ({ label, err, hint, ...props }, ref) => {
+export const Detail: ForwardRefRenderFunction<HTMLTextAreaElement, IDetailInput> = ({ label, err, hint, required, ...props }, ref) => {
   const { theme } = useTheme()
   const { device } = useWeb()
 
@@ -133,14 +136,14 @@ export const Detail: ForwardRefRenderFunction<HTMLTextAreaElement, IDetailInput>
         className={err && 'input-error'}
         {...props}
       ></textarea>
-      <label>{label}</label>
+      <label>{withMark(label, required)}</label>
       <div className='err'>{err}</div>
       <div className='hint'>{hint}</div>
     </CustomInput>
   )
 }
 
-export const MiniDetail: ForwardRefRenderFunction<HTMLTextAreaElement, IDetailInput> = ({ label, err, hint, ...props }, ref) => {
+export const MiniDetail: ForwardRefRenderFunction<HTMLTextAreaElement, IDetailInput> = ({ label, err, hint, required, ...props }, ref) => {
   const { theme } = useTheme()
   const { device } = useWeb()
 
@@ -153,7 +156,7 @@ export const MiniDetail: ForwardRefRenderFunction<HTMLTextAreaElement, IDetailIn
         className={err && 'input-error'}
         {...props}
       ></textarea>
-      <label>{label}</label>
+      <label>{withMark(label, required)}</label>
       <div className='err'>{err}</div>
       <div className='hint'>{hint}</div>
     </CustomMiniInput>

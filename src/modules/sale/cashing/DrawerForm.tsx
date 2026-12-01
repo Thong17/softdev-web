@@ -424,6 +424,7 @@ export const DrawerForm = ({ dialog, setDialog }: any) => {
               type='number'
               step='any'
               label={language['BUY_RATE']}
+              required
               err={errors?.buyRate?.message}
               {...register('buyRate')}
             />

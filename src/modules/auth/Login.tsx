@@ -142,12 +142,14 @@ export const Login = () => {
         >
           <TextField
             label={language['USERNAME']}
+            required
             type='text'
             err={errors.username?.message}
             {...register('username')}
           />
           <TextField
             label={language['PASSWORD']}
+            required
             {...secretInputProps()}
             err={errors.password?.message}
             {...register('password')}

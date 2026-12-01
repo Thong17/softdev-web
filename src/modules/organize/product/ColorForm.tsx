@@ -208,6 +208,7 @@ export const ColorForm = ({ dialog, setDialog, defaultValues, theme }: any) => {
             name='name'
             err={errors?.name}
             describe={language['COLOR']}
+            required
             defaultValue={getValues('name')}
             onChange={handleLocaleChange}
           />

@@ -153,6 +153,7 @@ export const PropertyForm = ({
             name='name'
             err={errors?.name}
             describe={language['PROPERTY']}
+            required
             defaultValue={getValues('name')}
             onChange={handleLocaleChange}
           />

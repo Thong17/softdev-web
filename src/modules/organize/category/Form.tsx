@@ -146,6 +146,7 @@ const CategoryForm = ({ defaultValues, id, onSaved, onCancel }: any) => {
             onChange={handleChangeCategory}
             err={errors?.name}
             describe={language['CATEGORY']}
+            required
             name='name'
             defaultValue={getValues('name')}
           />

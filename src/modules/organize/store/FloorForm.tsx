@@ -149,6 +149,7 @@ export const FloorForm = ({
             <TextField
               type='text'
               label={language['FLOOR']}
+              required
               err={errors?.floor?.message}
               {...register('floor')}
             />
@@ -158,6 +159,7 @@ export const FloorForm = ({
               type='number'
               step='any'
               label={language['ORDER']}
+              required
               err={errors?.order?.message}
               {...register('order')}
             />

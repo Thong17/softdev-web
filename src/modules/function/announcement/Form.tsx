@@ -166,6 +166,7 @@ const AnnouncementForm = ({ defaultValues, id }: any) => {
             selected={bannerPath?._id}
             name='banner'
             label={language['BANNER']}
+            required
             accept='image/png, image/jpeg'
             onChange={handleChangeFile}
           />
@@ -177,6 +178,7 @@ const AnnouncementForm = ({ defaultValues, id }: any) => {
           <TextField
             type='datetime-local'
             label={language['DISPLAY_FROM']}
+            required
             err={errors?.startAt?.message}
             {...register('startAt')}
           />
@@ -185,6 +187,7 @@ const AnnouncementForm = ({ defaultValues, id }: any) => {
           <TextField
             type='datetime-local'
             label={language['DISPLAY_TO']}
+            required
             err={errors?.expireAt?.message}
             {...register('expireAt')}
           />

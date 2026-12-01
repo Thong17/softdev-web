@@ -14,6 +14,7 @@ import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded'
 import AddPhotoAlternateRoundedIcon from '@mui/icons-material/AddPhotoAlternateRounded'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { IconButton } from '@mui/material'
+import { withMark } from './RequiredMark'
 
 export interface IImage {
   filename: string
@@ -49,6 +50,7 @@ const Input: ForwardRefRenderFunction<HTMLInputElement, IUploadField> = (
     handleDelete,
     onTakePhoto,
     takePhotoLabel = 'Take photo',
+    required,
     ...props
   },
   ref
@@ -142,7 +144,7 @@ const Input: ForwardRefRenderFunction<HTMLInputElement, IUploadField> = (
         </label>
       )}
       <input ref={ref} type='file' name={name} id={name} {...props} />
-      <span className='label'>{label}</span>
+      <span className='label'>{withMark(label, required)}</span>
       {onTakePhoto && (
         <button type='button' className='take-photo' onClick={onTakePhoto} title={takePhotoLabel}>
           <PhotoCameraRoundedIcon />
