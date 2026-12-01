@@ -43,6 +43,8 @@ export const Header = ({
 
   return (
     <DefaultHeader
+      optionAction={true}
+      exportUrl='/sale/stock/excel/export'
       styled={styled}
       navigate={navigate}
       handleSearch={handleSearch}

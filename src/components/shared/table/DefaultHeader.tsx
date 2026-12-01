@@ -38,7 +38,8 @@ export const DefaultHeader = ({ optionAction, exportUrl, styled, navigate, handl
             {filterOption}
           </FilterButton>}
           {optionAction && <OptionButton style={{ marginLeft: 10 }}>
-            <MenuItem>
+            {/* Import only where the page handles it (the stock list only exports) */}
+            {handleImport && <MenuItem>
               <label htmlFor='file-upload' style={{ cursor: 'pointer' }}>
                 {language['IMPORT_DATA']}
               </label>
@@ -49,7 +50,7 @@ export const DefaultHeader = ({ optionAction, exportUrl, styled, navigate, handl
                 style={{ display: 'none' }}
                 accept='.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel'
               />
-            </MenuItem>
+            </MenuItem>}
             <MenuItem onClick={handleExport}>
               {language['EXPORT_DATA']}
             </MenuItem>
