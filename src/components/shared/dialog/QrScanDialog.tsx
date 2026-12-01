@@ -108,8 +108,19 @@ export const QrScanDialog = ({ open, title, onScan, onClose, mode = 'qr' }: {
         .then(() => {
           if (cancelled) return
           setCameraOn(true)
-          // Every camera, for the switch button
-          Html5Qrcode.getCameras().then((list) => !cancelled && setCameras(list || [])).catch(() => {})
+          // The video was started while hidden (opacity 0), which iOS may
+          // refuse to play; play it again now it shows
+          const video = document.querySelector<HTMLVideoElement>(`#${READER_ID} video`)
+          video?.play().catch(() => {})
+          // Every camera, for the switch button. Not Html5Qrcode.getCameras():
+          // it opens a second camera to read the names, and iOS, which allows
+          // one camera at a time, then cuts off the scanner's picture.
+          // Permission is already given, so the list has the names.
+          navigator.mediaDevices.enumerateDevices()
+            .then((devices) => !cancelled && setCameras(devices
+              .filter((device) => device.kind === 'videoinput')
+              .map((device, index) => ({ id: device.deviceId, label: device.label || `Camera ${index + 1}` }))))
+            .catch(() => {})
         })
         .catch(() => !cancelled && setMessage(t('CAMERA_NOT_AVAILABLE_SCAN', 'Camera not available. Allow camera access, or scan an image instead.')))
     }, 150)

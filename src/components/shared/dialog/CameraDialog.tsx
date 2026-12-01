@@ -83,14 +83,17 @@ export const CameraDialog = ({ open, title, onCapture, onClose }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
+  // The photo is the square the preview shows: the middle of the camera's
+  // picture (a phone's 9:16 picture loses its top and bottom)
   const capture = () => {
     const video = videoRef.current
     if (!video || !video.videoWidth) return
-    const scale = Math.min(1, MAX_SIDE / Math.max(video.videoWidth, video.videoHeight))
+    const side = Math.min(video.videoWidth, video.videoHeight)
+    const sx = (video.videoWidth - side) / 2
+    const sy = (video.videoHeight - side) / 2
     const canvas = document.createElement('canvas')
-    canvas.width = Math.round(video.videoWidth * scale)
-    canvas.height = Math.round(video.videoHeight * scale)
-    canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
+    canvas.width = canvas.height = Math.round(Math.min(side, MAX_SIDE))
+    canvas.getContext('2d')?.drawImage(video, sx, sy, side, side, 0, 0, canvas.width, canvas.height)
     canvas.toBlob((blob) => {
       if (!blob) return
       const file = new File([blob], `photo-${Date.now()}.jpg`, { type: 'image/jpeg' })
@@ -120,7 +123,7 @@ export const CameraDialog = ({ open, title, onCapture, onClose }: {
 
   const frame = {
     width: '100%',
-    aspectRatio: '4 / 3',
+    aspectRatio: '1 / 1',
     borderRadius: theme.radius.secondary,
     overflow: 'hidden',
     backgroundColor: '#000',
@@ -131,7 +134,7 @@ export const CameraDialog = ({ open, title, onCapture, onClose }: {
   return (
     <AlertDialog isOpen={open} handleClose={handleClose}>
       <DialogTitle title={title || language['TAKE_PHOTO'] || 'Take photo'} onClose={handleClose} />
-      <div style={{ width: width < 1024 ? '90vw' : 640, padding: '0 20px 20px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12, color: theme.text.primary }}>
+      <div style={{ width: width < 1024 ? '90vw' : 480, padding: '0 20px 20px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12, color: theme.text.primary }}>
         <div style={frame}>
           {shot ? (
             <img src={shot.url} alt='' style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
@@ -148,7 +151,7 @@ export const CameraDialog = ({ open, title, onCapture, onClose }: {
                 }
               }}
               playsInline
-              muted style={{ width: '100%', height: '100%', objectFit: 'contain', transform: facing === 'user' ? 'scaleX(-1)' : undefined }} />
+              muted style={{ width: '100%', height: '100%', objectFit: 'cover', transform: facing === 'user' ? 'scaleX(-1)' : undefined }} />
           )}
         </div>
         {/* capture: phones open their camera app; computers choose a file */}

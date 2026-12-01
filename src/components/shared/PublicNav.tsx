@@ -13,6 +13,7 @@ import PaletteRoundedIcon from '@mui/icons-material/PaletteRounded'
 import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded'
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded'
 import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded'
+import LoginRoundedIcon from '@mui/icons-material/LoginRounded'
 
 const NAV_LINKS: { to: string; labelKey: string }[] = [
   { to: '/', labelKey: 'HOME' },
@@ -314,6 +315,25 @@ export const PublicNav = ({ storeName, storeLogo, storeAddress, storeLoading }: 
               </Link>
             )
           })}
+          {/* An app added to the iOS home screen has no address bar, so this is
+              the only way to reach the admin sign-in from there */}
+          <Link
+            to='/login'
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              padding: '13px 16px',
+              borderTop: theme.border.tertiary,
+              color: theme.text.secondary,
+              fontSize: 14,
+              textDecoration: 'none',
+            }}
+          >
+            <LoginRoundedIcon style={{ fontSize: 17 }} />
+            {language['LOGIN']}
+          </Link>
         </div>
       )}
     </div>
