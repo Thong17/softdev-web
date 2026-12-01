@@ -39,6 +39,8 @@ export interface Data {
   alertAt: number
   price: number
   priceTag: ReactElement
+  // Lowest ~ highest cost of the stock on hand; null when it can't be shown
+  costRange: ReactElement | null
   currency: string
   code: string | null
   description: string
@@ -160,12 +162,29 @@ export const createData = (
   })
   const buyRate = rate || 4000
 
+  // Cost of the stock still on hand, lowest ~ highest, in USD (riel batches
+  // at the drawer's buy rate, as the stock cost popup does). Only roles with
+  // product.viewCost get batch costs from the API, so it's null for others.
+  const costs = isStock
+    ? (stocks || [])
+      .filter((stk: any) => stk.quantity > 0 && typeof stk.cost === 'number')
+      .map((stk: any) => (stk.currency === 'KHR' ? stk.cost / buyRate : stk.cost))
+    : []
+  const minCost = costs.length ? Math.min(...costs) : 0
+  const maxCost = costs.length ? Math.max(...costs) : 0
+  const costRange = !costs.length
+    ? null
+    : Math.abs(maxCost - minCost) < 0.0001
+      ? currencyFormat(minCost, 'USD')
+      : <>{currencyFormat(minCost, 'USD')} ~ {currencyFormat(maxCost, 'USD')}</>
+
   return {
     id,
     profile,
     name,
     stock: stock,
     alertAt,
+    costRange,
     priceTag: currencyFormat(price, currency),
     price: currency === 'USD' ? price : price / buyRate,
     currency,

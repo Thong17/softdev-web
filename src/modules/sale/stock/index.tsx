@@ -18,6 +18,8 @@ import {
 } from '@mui/material'
 import { GridItem, GridLayout } from 'components/layouts/GridLayout'
 import { ListItem, ListLayout } from 'components/layouts/ListLayout'
+import { StockCostDialog } from 'components/shared/dialog/StockCostDialog'
+import { Tooltip } from '@mui/material'
 import useConfig from 'hooks/useConfig'
 import { QuantityStatus } from 'components/shared/QuantityStatus'
 import {
@@ -41,6 +43,41 @@ export const Stocks = () => {
   const { lang, language } = useLanguage()
   const { device } = useWeb()
   const { user } = useAuth()
+  // Cost column and its popup: only for roles that may see stock costs (the
+  // API also leaves costs out for everyone else)
+  const canViewCost = !!user?.privilege?.product?.viewCost
+  const [costProductId, setCostProductId] = useState<string | null>(null)
+  const priceCell = (obj) => (
+    <>
+      <span className='subject'>{language['PRICE']}</span>
+      <span>{obj.priceTag}</span>
+    </>
+  )
+  // Lowest ~ highest cost of the stock on hand; a click lists the batches
+  // and the one the next sale takes from
+  const costLink = (obj) => (
+    <Tooltip title={language['SEE_STOCK_COST'] || 'Click to see full stock cost'}>
+      <span
+        role='button'
+        onClick={(event) => {
+          event.stopPropagation()
+          setCostProductId(obj.id)
+        }}
+        style={{ cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}
+      >
+        {obj.costRange}
+      </span>
+    </Tooltip>
+  )
+  const costCell = (obj) => (
+    <>
+      <span className='subject'>{language['COST']}</span>
+      {obj.costRange ? costLink(obj) : <span>--</span>}
+    </>
+  )
+  // Grid card: the cost takes the place of the Qty label (the quantity stays
+  // on the right); Qty when there's no cost to show
+  const gridSubLeft = (obj) => (canViewCost && obj.costRange ? costLink(obj) : (language['QTY'] || 'Qty'))
   const { theme } = useTheme()
   const { notify } = useNotify()
   const [rowData, setRowData] = useState<Data[]>([])
@@ -251,6 +288,8 @@ export const Stocks = () => {
       }
     >
       <BarcodeReader onScan={handleScanProduct} onError={() => {}} />
+      {/* Batches in stock with their cost, and the one the next sale takes from */}
+      <StockCostDialog productId={costProductId} onClose={() => setCostProductId(null)} />
       {isGrid ? (
         <GridLayout>
           {!loading
@@ -262,7 +301,7 @@ export const Stocks = () => {
                       key={index}
                       title={obj.name}
                       picture={obj.profile}
-                      subLeft='Qty'
+                      subLeft={gridSubLeft(obj)}
                       subRight={
                         obj.isStock ? (
                           <QuantityStatus
@@ -286,7 +325,7 @@ export const Stocks = () => {
                       key={index}
                       title={obj.name}
                       picture={obj.profile}
-                      subLeft='Qty'
+                      subLeft={gridSubLeft(obj)}
                       subRight={
                         obj.isStock ? (
                           <QuantityStatus
@@ -354,28 +393,24 @@ export const Stocks = () => {
                       }
                       first={
                         <>
-                          <span className='subject'>Category</span>
+                          <span className='subject'>{language['CATEGORY']}</span>
                           <span>{obj.category}</span>
                         </>
                       }
                       second={
                         <>
-                          <span className='subject'>Brand</span>
+                          <span className='subject'>{language['BRAND']}</span>
                           <span>{obj.brand}</span>
                         </>
                       }
                       third={
                         <>
-                          <span className='subject'>Stock</span>
+                          <span className='subject'>{language['STOCK']}</span>
                           <span>{obj.isStock ? obj.stock : language['AVAILABLE']}</span>
                         </>
                       }
-                      fourth={
-                        <>
-                          <span className='subject'>Price</span>
-                          <span>{obj.priceTag}</span>
-                        </>
-                      }
+                      fourth={canViewCost ? costCell(obj) : priceCell(obj)}
+                      fifth={canViewCost ? priceCell(obj) : undefined}
                       action={obj.action}
                       status={obj.status}
                       display={obj.display}
@@ -394,28 +429,24 @@ export const Stocks = () => {
                       }
                       first={
                         <>
-                          <span className='subject'>Category</span>
+                          <span className='subject'>{language['CATEGORY']}</span>
                           <span>{obj.category}</span>
                         </>
                       }
                       second={
                         <>
-                          <span className='subject'>Brand</span>
+                          <span className='subject'>{language['BRAND']}</span>
                           <span>{obj.brand}</span>
                         </>
                       }
                       third={
                         <>
-                          <span className='subject'>Stock</span>
+                          <span className='subject'>{language['STOCK']}</span>
                           <span>{obj.isStock ? obj.stock : language['AVAILABLE']}</span>
                         </>
                       }
-                      fourth={
-                        <>
-                          <span className='subject'>Price</span>
-                          <span>{obj.priceTag}</span>
-                        </>
-                      }
+                      fourth={canViewCost ? costCell(obj) : priceCell(obj)}
+                      fifth={canViewCost ? priceCell(obj) : undefined}
                       action={obj.action}
                       status={obj.status}
                       display={obj.display}
