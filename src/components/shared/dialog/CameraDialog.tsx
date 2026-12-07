@@ -84,16 +84,26 @@ export const CameraDialog = ({ open, title, onCapture, onClose }: {
   }, [open])
 
   // The photo is the square the preview shows: the middle of the camera's
-  // picture (a phone's 9:16 picture loses its top and bottom)
+  // picture (a phone's 9:16 picture loses its top and bottom).
+  // Drawn in two steps: iOS Safari stores the camera's frames sideways and
+  // turns them for display, and misplaces a crop taken straight from the
+  // video (the photo came out lower than the preview). The whole frame is
+  // drawn first, then the square is cut from that canvas.
   const capture = () => {
     const video = videoRef.current
     if (!video || !video.videoWidth) return
-    const side = Math.min(video.videoWidth, video.videoHeight)
-    const sx = (video.videoWidth - side) / 2
-    const sy = (video.videoHeight - side) / 2
+    const w = video.videoWidth
+    const h = video.videoHeight
+    const full = document.createElement('canvas')
+    full.width = w
+    full.height = h
+    full.getContext('2d')?.drawImage(video, 0, 0, w, h)
+    const side = Math.min(w, h)
+    const sx = (w - side) / 2
+    const sy = (h - side) / 2
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = Math.round(Math.min(side, MAX_SIDE))
-    canvas.getContext('2d')?.drawImage(video, sx, sy, side, side, 0, 0, canvas.width, canvas.height)
+    canvas.getContext('2d')?.drawImage(full, sx, sy, side, side, 0, 0, canvas.width, canvas.height)
     canvas.toBlob((blob) => {
       if (!blob) return
       const file = new File([blob], `photo-${Date.now()}.jpg`, { type: 'image/jpeg' })
@@ -122,6 +132,7 @@ export const CameraDialog = ({ open, title, onCapture, onClose }: {
   }
 
   const frame = {
+    position: 'relative',
     width: '100%',
     aspectRatio: '1 / 1',
     borderRadius: theme.radius.secondary,
@@ -131,13 +142,19 @@ export const CameraDialog = ({ open, title, onCapture, onClose }: {
     placeItems: 'center',
   } as const
 
+  // Pinned to the frame's edges: iOS Safari can't size `height: 100%` against
+  // a box whose height comes from aspect-ratio, so it showed the camera's
+  // whole 9:16 picture and the frame cut off all but the top, while Capture
+  // takes the middle. Pinned, `cover` shows the same middle square.
+  const fill = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' } as const
+
   return (
     <AlertDialog isOpen={open} handleClose={handleClose}>
       <DialogTitle title={title || language['TAKE_PHOTO'] || 'Take photo'} onClose={handleClose} />
       <div style={{ width: width < 1024 ? '90vw' : 480, padding: '0 20px 20px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12, color: theme.text.primary }}>
         <div style={frame}>
           {shot ? (
-            <img src={shot.url} alt='' style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+            <img src={shot.url} alt='' style={fill} />
           ) : error ? (
             <span style={{ padding: 20, textAlign: 'center', fontSize: 14, color: '#fff' }}>{error}</span>
           ) : (
@@ -151,7 +168,7 @@ export const CameraDialog = ({ open, title, onCapture, onClose }: {
                 }
               }}
               playsInline
-              muted style={{ width: '100%', height: '100%', objectFit: 'cover', transform: facing === 'user' ? 'scaleX(-1)' : undefined }} />
+              muted style={{ ...fill, transform: facing === 'user' ? 'scaleX(-1)' : undefined }} />
           )}
         </div>
         {/* capture: phones open their camera app; computers choose a file */}
