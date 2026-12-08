@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react'
 import { DefaultHeader } from 'components/shared/table/DefaultHeader'
-import GridViewRoundedIcon from '@mui/icons-material/GridViewRounded'
-import ViewListRoundedIcon from '@mui/icons-material/ViewListRounded'
-import { HeaderButton } from 'components/shared/table/HeaderButton'
 import SaleBreadcrumbs from '../components/Breadcrumbs'
 import useLanguage from 'hooks/useLanguage'
 import { MenuItem } from '@mui/material'
@@ -50,15 +47,7 @@ export const Header = ({
       handleSearch={handleSearch}
       breadcrumb={<SaleBreadcrumbs page='stock' />}
       filterOption={<FilterOption />}
-    >
-      <HeaderButton
-        style={{ marginLeft: 10 }}
-        onClick={() => {
-          return changeLayout()
-        }}
-      >
-        {!grid ? <GridViewRoundedIcon /> : <ViewListRoundedIcon />}
-      </HeaderButton>
-    </DefaultHeader>
+      layout={{ isGrid: grid, onToggle: () => changeLayout() }}
+    />
   )
 }

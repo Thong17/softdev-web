@@ -30,6 +30,7 @@ import LocalPhoneRoundedIcon from '@mui/icons-material/LocalPhoneRounded'
 import AccountCircleRoundedIcon from '@mui/icons-material/AccountCircleRounded'
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded'
 import Button from '../Button'
+import { DrawerRow, DrawerSection, FilterDrawer, FilterDrawerButton } from '../table/FilterDrawer'
 
 export const CustomerStatistic = ({ phone, mode='edit', name = null, address = null, point = 0, picture = null, onClear, ...props }: any) => {
   const { theme } = useTheme()
@@ -115,6 +116,10 @@ export const CustomerContainer = ({
     createdAt: false,
   })
   const searchRef = useRef<any>()
+  const { width } = useWeb()
+  const compact = width < 1024
+  const [filterOpen, setFilterOpen] = useState(false)
+  const activeFilters = [favorite, selected, promotion].filter(Boolean).length
 
   const handleToggleFavorite = () => {
     setCustomers([])
@@ -284,6 +289,25 @@ export const CustomerContainer = ({
           }}
         >
           <MiniSearchField ref={searchRef} onChange={handleSearch} isActive={true} />
+          {/* Phones and tablets: sort and the on/off filters in the drawer;
+              the search stays, it's what the list is opened for */}
+          {compact ? (
+            <>
+              <FilterDrawerButton count={activeFilters} onClick={() => setFilterOpen(true)} style={{ margin: '0 10px 0 5px' }} />
+              <FilterDrawer open={filterOpen} onClose={() => setFilterOpen(false)}>
+                <DrawerSection label={language['SORT'] || 'Sort'}>
+                  <DrawerRow icon={<SortIcon asc={sortObj.name} />} label={language['BY_NAME']} active={filterObj.filter === 'name'} onClick={() => handleChangeFilter({ filter: 'name' })} />
+                  <DrawerRow icon={<SortIcon asc={sortObj.createdAt} />} label={language['BY_DATE']} active={filterObj.filter === 'createdAt'} onClick={() => handleChangeFilter({ filter: 'createdAt' })} />
+                </DrawerSection>
+                <div>
+                  <DrawerRow icon={<BookmarksRoundedIcon style={{ fontSize: 17 }} />} label={language['FAVORITES'] || 'Favorites'} active={favorite} onClick={handleToggleFavorite} />
+                  {filterSelected && <DrawerRow icon={<DoneAllRoundedIcon fontSize='small' />} label={language['SELECTED_ONLY'] || 'Selected only'} active={selected} onClick={handleToggleSelected} />}
+                  {filterPromotion && <DrawerRow icon={<DiscountIcon style={{ fontSize: 17 }} />} label={language['PROMOTION'] || 'Promotion'} active={promotion} onClick={handleTogglePromotion} />}
+                </div>
+              </FilterDrawer>
+              {actions}
+            </>
+          ) : <>
           <MiniFilterButton>
             <MenuItem onClick={() => handleChangeFilter({ filter: 'name' })}>
               <SortIcon asc={sortObj.name} /> {language['BY_NAME']}
@@ -332,6 +356,7 @@ export const CustomerContainer = ({
             </IconButton>
           )}
           {actions}
+          </>}
         </div>
       </div>
       <div

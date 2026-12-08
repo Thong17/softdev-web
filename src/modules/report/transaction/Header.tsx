@@ -13,6 +13,10 @@ import useNotify from 'hooks/useNotify'
 import useAlert from 'hooks/useAlert'
 import { useAppDispatch } from 'app/hooks'
 import { getListTransaction } from './redux'
+import useWeb from 'hooks/useWeb'
+import { TextField } from 'components/shared/form'
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
+import { DrawerSection, FilterDrawer, FilterHeaderButton } from 'components/shared/table/FilterDrawer'
 
 export const Header = ({ handleSearch, handleFilter }) => {
   const { theme } = useTheme()
@@ -20,7 +24,11 @@ export const Header = ({ handleSearch, handleFilter }) => {
   const confirm = useAlert()
   const { language } = useLanguage()
   const dispatch = useAppDispatch()
-  
+  const { width } = useWeb()
+  const compact = width < 1024
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [searchText, setSearchText] = useState('')
+
   const [sortObj, setSortObj] = useState({
     description: false,
     createdAt: false,
@@ -71,10 +79,30 @@ export const Header = ({ handleSearch, handleFilter }) => {
     <>
       <SaleBreadcrumbs page='transaction' />
       <div style={{ display: 'flex', alignItems: 'center' }}>
-        <SearchField onChange={handleSearch} />
-        <FilterButton style={{ marginLeft: 10 }}>
-          <FilterOption />
-        </FilterButton>
+        {/* Phones and tablets: search and sort in the drawer */}
+        {compact ? (
+          <>
+            <FilterHeaderButton active={!!searchText} onClick={() => setDrawerOpen(true)} />
+            <FilterDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+              <TextField
+                label={language['SEARCH'] || 'Search'}
+                onChange={(event) => {
+                  setSearchText(event.target.value)
+                  handleSearch(event)
+                }}
+                icon={<SearchRoundedIcon fontSize='small' style={{ color: theme.text.tertiary }} />}
+              />
+              <DrawerSection label={language['SORT'] || 'Sort'}><FilterOption /></DrawerSection>
+            </FilterDrawer>
+          </>
+        ) : (
+          <>
+            <SearchField onChange={handleSearch} />
+            <FilterButton style={{ marginLeft: 10 }}>
+              <FilterOption />
+            </FilterButton>
+          </>
+        )}
         <CustomHeaderButton onClick={handleReverseAll} styled={theme} style={{ marginLeft: 10 }}>
           <IconButton><RestartAltRoundedIcon /></IconButton>
         </CustomHeaderButton>

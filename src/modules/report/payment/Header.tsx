@@ -9,13 +9,21 @@ import useTheme from 'hooks/useTheme'
 import { CustomButton } from 'styles/index'
 import useAuth from 'hooks/useAuth'
 import { ClearPaymentDialog } from './ClearPaymentDialog'
+import useWeb from 'hooks/useWeb'
+import { TextField } from 'components/shared/form'
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
+import { DrawerSection, FilterDrawer, FilterHeaderButton } from 'components/shared/table/FilterDrawer'
 
 
 export const Header = ({ handleSearch, handleFilter, queryParams }) => {
   const { theme } = useTheme()
   const { language } = useLanguage()
   const { user } = useAuth()
-  
+  const { width } = useWeb()
+  const compact = width < 1024
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [searchText, setSearchText] = useState('')
+
   const [sortObj, setSortObj] = useState({
     description: false,
     createdAt: false,
@@ -59,10 +67,30 @@ export const Header = ({ handleSearch, handleFilter, queryParams }) => {
         queryParams={queryParams}
       />
       <div style={{ display: 'flex', alignItems: 'center' }}>
-        <SearchField onChange={handleSearch} />
-        <FilterButton style={{ marginLeft: 10 }}>
-          <FilterOption />
-        </FilterButton>
+        {/* Phones and tablets: search and sort in the drawer */}
+        {compact ? (
+          <>
+            <FilterHeaderButton active={!!searchText} onClick={() => setDrawerOpen(true)} />
+            <FilterDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+              <TextField
+                label={language['SEARCH'] || 'Search'}
+                onChange={(event) => {
+                  setSearchText(event.target.value)
+                  handleSearch(event)
+                }}
+                icon={<SearchRoundedIcon fontSize='small' style={{ color: theme.text.tertiary }} />}
+              />
+              <DrawerSection label={language['SORT'] || 'Sort'}><FilterOption /></DrawerSection>
+            </FilterDrawer>
+          </>
+        ) : (
+          <>
+            <SearchField onChange={handleSearch} />
+            <FilterButton style={{ marginLeft: 10 }}>
+              <FilterOption />
+            </FilterButton>
+          </>
+        )}
         {
         (user?.isDefault && user?.privilege?.payment?.delete) 
           && <CustomButton onClick={handleClearPayment} styled={theme} style={{

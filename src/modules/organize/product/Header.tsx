@@ -44,7 +44,6 @@ export const Header = ({
       optionAction={true}
       exportUrl='/organize/product/excel/export'
       filterOption={<FilterOption />}
-      filterDrawer
       styled={styled}
       navigate={navigate}
       handleImport={handleImport}

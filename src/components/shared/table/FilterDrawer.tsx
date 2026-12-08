@@ -5,6 +5,7 @@ import Button from 'components/shared/Button'
 import useTheme from 'hooks/useTheme'
 import useWeb from 'hooks/useWeb'
 import useLanguage from 'hooks/useLanguage'
+import { HeaderButton } from './HeaderButton'
 
 // The filters of a listing on phones and tablets: a see-through, blurred
 // panel that slides in from the right, so the header fits the screen.
@@ -26,8 +27,15 @@ export const FilterDrawer = ({ open, onClose, onClear, clearDisabled, children }
       open={open}
       onClose={onClose}
       keepMounted
+      // A dialog's level (a drawer's own is lower): from a list inside a
+      // dialog (the customer picker) it opened behind the dialog. Menus opened
+      // from the drawer are on this level too and come later, so stay on top.
+      sx={{ zIndex: (theme) => theme.zIndex.modal }}
       BackdropProps={{ style: { backgroundColor: '#0000001a' } }}
       PaperProps={{
+        // When the content is taller than the screen the drawer scrolls;
+        // without this, the column squeezed its items (the search box was cut)
+        sx: { '& > *': { flexShrink: 0 } },
         style: {
           width: 'min(320px, 85vw)',
           backgroundColor: `${theme.background.primary}b3`,
@@ -86,6 +94,20 @@ export const FilterDrawerButton = ({ count = 0, onClick, size = 30, style }: {
     </IconButton>
   )
 }
+
+// The same button in a page header, like the other header buttons; a dot
+// while a search or filter is on
+export const FilterHeaderButton = ({ active = false, onClick, style }: {
+  active?: boolean
+  onClick: () => void
+  style?: React.CSSProperties
+}) => (
+  <HeaderButton style={{ marginLeft: 10, ...style }} onClick={onClick}>
+    <Badge variant='dot' color='info' invisible={!active}>
+      <FilterListRoundedIcon />
+    </Badge>
+  </HeaderButton>
+)
 
 // One full-width row: a sort option, an on/off filter or an action
 export const DrawerRow = ({ icon, label, active = false, onClick, component, htmlFor }: {

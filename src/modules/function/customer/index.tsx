@@ -247,9 +247,12 @@ export const CustomerRM = () => {
       header={
         <DefaultHeader
           styled={theme}
+          navigate={navigate}
           handleSearch={(event) => updateSearch(event.target.value)}
           breadcrumb={<Breadcrumbs page='customerRm' />}
-        >
+          createUrl={privilege?.create ? '/function/customer/create' : undefined}
+          activeFilters={[days, queryParams.get('owing'), queryParams.get('tier'), queryParams.get('group')].filter(Boolean).length}
+          filters={<>
           <label
             style={{
               display: 'flex',
@@ -322,6 +325,7 @@ export const CustomerRM = () => {
               onChange={(event) => handleQuery({ group: event.target.value === 'all' ? '' : event.target.value })}
             />
           </div>
+          {/* With the filters, so on phones it's in the drawer too */}
           <CustomButton
             styled={theme}
             onClick={() => navigate('/function/customer/tier')}
@@ -329,16 +333,8 @@ export const CustomerRM = () => {
           >
             {language['TIERS']}
           </CustomButton>
-          {privilege?.create && (
-            <CustomButton
-              styled={theme}
-              onClick={() => navigate('/function/customer/create')}
-              style={{ marginLeft: 10, backgroundColor: `${theme.color.success}22`, color: theme.color.success }}
-            >
-              {language['CREATE']}
-            </CustomButton>
-          )}
-        </DefaultHeader>
+          </>}
+        />
       }
     >
       <PriceHistoryDialog customer={historyCustomer} onClose={() => setHistoryCustomer(null)} />

@@ -14,19 +14,21 @@ import { TextField } from 'components/shared/form'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import FileUploadRoundedIcon from '@mui/icons-material/FileUploadRounded'
 import FileDownloadRoundedIcon from '@mui/icons-material/FileDownloadRounded'
-import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded'
 import GridViewRoundedIcon from '@mui/icons-material/GridViewRounded'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import ViewListRoundedIcon from '@mui/icons-material/ViewListRounded'
-import { Badge } from '@mui/material'
+import { Box } from '@mui/material'
 import { HeaderButton } from './HeaderButton'
-import { DrawerRow, DrawerSection, FilterDrawer } from './FilterDrawer'
+import { DrawerRow, DrawerSection, FilterDrawer, FilterHeaderButton } from './FilterDrawer'
 
-// filterDrawer: on phones and tablets, search, sort and Import / Export move
-// into a drawer on the right, so the header fits the screen.
-// layout: { isGrid, onToggle } adds the list / grid toggle (in the drawer
-// when there is one)
-export const DefaultHeader = ({ optionAction, exportUrl, styled, navigate, handleSearch, handleImport, breadcrumb, createUrl, filterOption, filterDrawer, layout, children }: any) => {
+// On phones and tablets, search, layout, sort, the page's filters and
+// Import / Export move into a drawer on the right, so the header fits the
+// screen (filterDrawer={false} keeps them in the header).
+// layout: { isGrid, onToggle } adds the list / grid toggle.
+// filters: the page's own filters (after the search on wide screens, in the
+// drawer on small ones); activeFilters: how many of them are on, for the dot.
+// children: buttons that always stay in the header.
+export const DefaultHeader = ({ optionAction, exportUrl, styled, navigate, handleSearch, handleImport, breadcrumb, createUrl, filterOption, filterDrawer = true, layout, filters, activeFilters = 0, children }: any) => {
   const { language } = useLanguage()
   const { notify } = useNotify()
   const { width } = useWeb()
@@ -72,20 +74,13 @@ export const DefaultHeader = ({ optionAction, exportUrl, styled, navigate, handl
   )
 
   if (compact) {
-    const hasDrawer = handleSearch || filterOption || optionAction || layout
+    const hasDrawer = handleSearch || filterOption || optionAction || layout || filters
     return (
       <>
         {breadcrumb}
         <div style={{ display: 'flex', alignItems: 'center' }}>
           {children}
-          {/* Like the page's other header buttons; a dot while searching */}
-          {hasDrawer && (
-            <HeaderButton style={{ marginLeft: 10 }} onClick={() => setDrawerOpen(true)}>
-              <Badge variant='dot' color='info' invisible={!searchText}>
-                <FilterListRoundedIcon />
-              </Badge>
-            </HeaderButton>
-          )}
+          {hasDrawer && <FilterHeaderButton active={!!searchText || activeFilters > 0} onClick={() => setDrawerOpen(true)} />}
           {createButton}
         </div>
         {hasDrawer && (
@@ -99,6 +94,26 @@ export const DefaultHeader = ({ optionAction, exportUrl, styled, navigate, handl
                 }}
                 icon={<SearchRoundedIcon fontSize='small' style={{ color: styled.text.tertiary }} />}
               />
+            )}
+            {filters && (
+              // The page's filters, one under another and full width (their
+              // header margins dropped; a label left, its control right)
+              <Box sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                '& > *': {
+                  marginLeft: '0 !important',
+                  width: '100%',
+                  minHeight: 42,
+                  boxSizing: 'border-box',
+                  justifyContent: 'space-between',
+                },
+                // A button (e.g. Tiers) keeps its text in the middle
+                '& > button': { justifyContent: 'center' },
+              }}>
+                {filters}
+              </Box>
             )}
             {layout && (
               <DrawerSection label={language['LAYOUT'] || 'Layout'}>
@@ -136,6 +151,7 @@ export const DefaultHeader = ({ optionAction, exportUrl, styled, navigate, handl
         {breadcrumb}
         <div style={{ display: 'flex', alignItems: 'center' }}>
           {handleSearch && <SearchField onChange={handleSearch} />}
+          {filters}
           {layoutButton}
           {children}
           {filterOption && <FilterButton style={{ marginLeft: 10 }}>
