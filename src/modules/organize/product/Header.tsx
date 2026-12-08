@@ -1,9 +1,6 @@
 import StoreBreadcrumbs from '../components/Breadcrumbs'
 import { useEffect, useState } from 'react'
 import { DefaultHeader } from 'components/shared/table/DefaultHeader'
-import GridViewRoundedIcon from '@mui/icons-material/GridViewRounded'
-import ViewListRoundedIcon from '@mui/icons-material/ViewListRounded'
-import { HeaderButton } from 'components/shared/table/HeaderButton'
 import useLanguage from 'hooks/useLanguage'
 import { MenuItem } from '@mui/material'
 import { SortIcon } from 'components/shared/icons/SortIcon'
@@ -47,6 +44,7 @@ export const Header = ({
       optionAction={true}
       exportUrl='/organize/product/excel/export'
       filterOption={<FilterOption />}
+      filterDrawer
       styled={styled}
       navigate={navigate}
       handleImport={handleImport}
@@ -54,15 +52,7 @@ export const Header = ({
       breadcrumb={<StoreBreadcrumbs page='product' />}
       createUrl='/organize/product/create'
       filename='products'
-    >
-      <HeaderButton
-        style={{ marginLeft: 10 }}
-        onClick={() => {
-          return changeLayout()
-        }}
-      >
-        {!grid ? <GridViewRoundedIcon /> : <ViewListRoundedIcon />}
-      </HeaderButton>
-    </DefaultHeader>
+      layout={{ isGrid: grid, onToggle: () => changeLayout() }}
+    />
   )
 }

@@ -633,6 +633,13 @@ export const CustomSelect = styled('div')(
         fontSize: 30
       },
     },
+    // An option's label can be an element (an icon with a name): the box
+    // rules above are for the select itself, not for the label's own boxes
+    '& .MuiSelect-select div, & .MuiSelect-select div:hover': {
+      minHeight: 'unset !important',
+      padding: 0,
+      border: 'none',
+    },
     '& div.input-error': {
       '& div': {
         borderColor: styled.color.error,

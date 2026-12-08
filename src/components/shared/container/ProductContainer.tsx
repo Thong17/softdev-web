@@ -12,9 +12,11 @@ import {
 import { GridItem, GridLayout } from 'components/layouts/GridLayout'
 import ArrowRightRoundedIcon from '@mui/icons-material/ArrowRightRounded'
 import { CircularProgress, MenuItem, Skeleton } from '@mui/material'
+import { DrawerRow, DrawerSection, FilterDrawer, FilterDrawerButton } from '../table/FilterDrawer'
 import useLanguage from 'hooks/useLanguage'
 import { calculateDay, currencyFormat, debounce } from 'utils'
-import { MiniSelectField } from '../form'
+import { MiniSelectField, SelectField, TextField } from '../form'
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import useWeb from 'hooks/useWeb'
 import { MiniSearchField } from '../table/SearchField'
 import { MiniFilterButton } from '../table/FilterButton'
@@ -98,7 +100,7 @@ export const ProductContainer = ({
   const { data: listCategory, status: categoryStatus } =
     useAppSelector(selectListCategory)
   const { theme } = useTheme()
-  const { device } = useWeb()
+  const { device, width } = useWeb()
   const { lang, language } = useLanguage()
   const [loading, setLoading] = useState(true)
   const [fetching, setFetching] = useState(false)
@@ -378,6 +380,33 @@ export const ProductContainer = ({
   }, [status, data, lang, hasMoreProduct, countProduct])
 
 
+  // Phones and tablets: the filters live in a drawer on the right, so the
+  // header (title, filter button, the page's actions) fits the screen
+  const compact = width < 1024
+  const [filterOpen, setFilterOpen] = useState(false)
+  const drawerSearch = useRef<HTMLInputElement>(null)
+  const activeFilters = [search, brand !== 'all', category !== 'all', favorite, selected, promotion].filter(Boolean).length
+
+  const handleClearFilters = () => {
+    if (!activeFilters) return
+    if (drawerSearch.current) drawerSearch.current.value = ''
+    setSearch('')
+    setBrand('all')
+    setCategory('all')
+    setFavorite(false)
+    setSelected(false)
+    setPromotion(false)
+    if (hasMore) {
+      setProducts([])
+      setOffset(0)
+    }
+  }
+
+  // One full-width row of the drawer: a sort option or an on/off filter
+  const drawerRow = (icon, label, active, onClick) => (
+    <DrawerRow icon={icon} label={label} active={active} onClick={onClick} />
+  )
+
   // The box under the image (name, price, stock) opens the stock cost dialog
   const costProps = (product) => {
     if (!canViewCost || !product.isStock) return {}
@@ -412,6 +441,12 @@ export const ProductContainer = ({
           </span>
         </div>
 
+        {compact ? (
+          <div style={{ display: 'flex', justifyContent: 'end', alignItems: 'center', minWidth: 0 }}>
+            <FilterDrawerButton count={activeFilters} onClick={() => setFilterOpen(true)} style={{ margin: '0 10px 0 5px' }} />
+            {actions}
+          </div>
+        ) : (
         <div
           style={{
             display: 'flex',
@@ -494,7 +529,47 @@ export const ProductContainer = ({
           )}
           {actions}
         </div>
+        )}
       </div>
+      {compact && (
+        <FilterDrawer
+          open={filterOpen}
+          onClose={() => setFilterOpen(false)}
+          onClear={handleClearFilters}
+          clearDisabled={!activeFilters}
+        >
+          <TextField
+            ref={drawerSearch}
+            label={language['SEARCH'] || 'Search'}
+            onChange={handleSearch}
+            icon={<SearchRoundedIcon fontSize='small' style={{ color: theme.text.tertiary }} />}
+          />
+          <DrawerSection label={language['SORT'] || 'Sort'}>
+            {drawerRow(<SortIcon asc={sortObj.name} />, language['BY_NAME'], filterObj.filter === 'name', () => handleChangeFilter({ filter: 'name' }))}
+            {drawerRow(<SortIcon asc={sortObj.createdAt} />, language['BY_DATE'], filterObj.filter === 'createdAt', () => handleChangeFilter({ filter: 'createdAt' }))}
+            {drawerRow(<SortIcon asc={sortObj.price} />, language['BY_PRICE'], filterObj.filter === 'price', () => handleChangeFilter({ filter: 'price' }))}
+          </DrawerSection>
+          <SelectField
+            label={language['BRAND'] || 'Brand'}
+            options={brandOption}
+            value={brand}
+            search={true}
+            onChange={(event) => handleChangeOption(event.target.value, 'brand')}
+          />
+          <SelectField
+            label={language['CATEGORY'] || 'Category'}
+            options={categoryOption}
+            value={category}
+            search={true}
+            onChange={(event) => handleChangeOption(event.target.value, 'category')}
+          />
+          <div>
+            {drawerRow(<BookmarksRoundedIcon style={{ fontSize: 17 }} />, language['FAVORITES'] || 'Favorites', favorite, handleToggleFavorite)}
+            {filterSelected && drawerRow(<DoneAllRoundedIcon fontSize='small' />, language['SELECTED_ONLY'] || 'Selected only', selected, handleToggleSelected)}
+            {filterPromotion && drawerRow(<DiscountIcon style={{ fontSize: 17 }} />, language['PROMOTION'] || 'Promotion', promotion, handleTogglePromotion)}
+          </div>
+        </FilterDrawer>
+      )}
       <div
         style={{
           border: theme.border.dashed,

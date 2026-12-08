@@ -59,7 +59,8 @@ const Input: ForwardRefRenderFunction<
 
   const [searchText, setSearchText] = useState('')
   const displayedOptions = useMemo(
-    () => options.map((option) => !containsText(option.label, searchText) ? { ...option, display: 'none' } : option),
+    // A label can be an element (an icon with a name): then the tags are searched
+    () => options.map((option) => !containsText(`${typeof option.label === 'string' ? option.label : ''}${option.tags || ''}`, searchText) ? { ...option, display: 'none' } : option),
     [searchText, options]
   )
 
