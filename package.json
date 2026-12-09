@@ -1,6 +1,6 @@
 {
   "name": "softdev-web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "engines": {
     "node": ">=24"
@@ -72,8 +72,8 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "serve": "serve -s build",
-    "dockerBuild": "docker build --platform linux/amd64 --build-arg ENV_FILE=.env.ramorn-stationery -t thonggee/softdev-web:ramorn-stationery .",
-    "dockerPush": "docker push thonggee/softdev-web:ramorn-stationery"
+    "dockerBuild": "docker build --platform linux/amd64 --build-arg ENV_FILE=.env.ramorn-stationery -t thonggee/softdev-web:ramorn-stationery -t thonggee/softdev-web:ramorn-stationery-$npm_package_version .",
+    "dockerPush": "docker push thonggee/softdev-web:ramorn-stationery && docker push thonggee/softdev-web:ramorn-stationery-$npm_package_version"
   },
   "eslintConfig": {
     "extends": "react-app"
