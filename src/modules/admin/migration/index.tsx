@@ -5,11 +5,13 @@ import AdminBreadcrumbs from '../components/Breadcrumbs'
 import { ProductImport } from './ProductImport'
 import { ImageImport } from './ImageImport'
 import { StockImport } from './StockImport'
+import { CustomerImport } from './CustomerImport'
 
 // Admin › Migration: bring products in from Excel (matched by name), add their
-// stock from Excel, and attach pictures in bulk by file name
+// stock from Excel, attach pictures in bulk by file name, and bring
+// customers in from Excel (matched by phone)
 export const Migration = () => {
-  const [tab, setTab] = useState<'product' | 'stock' | 'image'>('product')
+  const [tab, setTab] = useState<'product' | 'stock' | 'customer' | 'image'>('product')
 
   return (
     <Container header={<AdminBreadcrumbs page='migration' />}>
@@ -19,11 +21,12 @@ export const Migration = () => {
           options={[
             { label: 'Products from Excel', value: 'product' },
             { label: 'Stock from Excel', value: 'stock' },
+            { label: 'Customers from Excel', value: 'customer' },
             { label: 'Images', value: 'image' },
           ]}
           onChange={setTab}
         />
-        {tab === 'product' ? <ProductImport /> : tab === 'stock' ? <StockImport /> : <ImageImport />}
+        {tab === 'product' ? <ProductImport /> : tab === 'stock' ? <StockImport /> : tab === 'customer' ? <CustomerImport /> : <ImageImport />}
       </div>
     </Container>
   )
