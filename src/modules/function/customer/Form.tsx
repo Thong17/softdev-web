@@ -20,8 +20,8 @@ import useUnsavedChanges from 'hooks/useUnsavedChanges'
 import useLanguage from 'hooks/useLanguage'
 
 // Suggestions; any other value can be typed
-const defaultGroups = ['School', 'Office', 'Shop / Reseller', 'Government', 'Individual']
-const defaultSources = ['Walk-in', 'Facebook', 'Telegram', 'Referral', 'Website']
+export const defaultGroups = ['School', 'Office', 'Shop / Reseller', 'Government', 'Individual']
+export const defaultSources = ['Walk-in', 'Facebook', 'Telegram', 'Referral', 'Website']
 
 const optionalNumber = yup.number()
   .transform((curr, orig) => (orig === '' || orig === null || orig === undefined ? undefined : curr))

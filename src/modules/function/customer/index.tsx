@@ -26,6 +26,7 @@ import useNotify from 'hooks/useNotify'
 import useLanguage from 'hooks/useLanguage'
 import { currencyFormat, debounce, timeFormat } from 'utils'
 import Breadcrumbs from '../components/Breadcrumbs'
+import { BulkEditDialog } from './BulkEditDialog'
 
 declare type ColumnHeader = 'customer' | 'phone' | 'tier' | 'group' | 'location' | 'lastPurchaseAt' | 'invoiceCount' | 'recentSpent' | 'totalSpent' | 'balance' | 'action'
 
@@ -62,6 +63,7 @@ export const CustomerRM = () => {
   // Months counted for tiers (Tiers page setting)
   const [months, setMonths] = useState(12)
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null })
+  const [bulkOpen, setBulkOpen] = useState(false)
   const [days, setDays] = useState(queryParams.get('inactiveDays') || '')
   const privilege = user?.privilege?.customer
   const inactiveDays = queryParams.get('inactiveDays')
@@ -333,11 +335,28 @@ export const CustomerRM = () => {
           >
             {language['TIERS']}
           </CustomButton>
+          {privilege?.update && (
+            <CustomButton
+              styled={theme}
+              onClick={() => setBulkOpen(true)}
+              style={{ marginLeft: 10, backgroundColor: `${theme.color.info}22`, color: theme.color.info }}
+            >
+              {language['BULK_EDIT']}
+            </CustomButton>
+          )}
           </>}
         />
       }
     >
       <PriceHistoryDialog customer={historyCustomer} onClose={() => setHistoryCustomer(null)} />
+      <BulkEditDialog
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        onSaved={fetchCustomers}
+        listQuery={Object.fromEntries(queryParams)}
+        tiers={tiers}
+        groups={groups}
+      />
       <DeleteDialog
         id={deleteDialog.id}
         isOpen={deleteDialog.open}

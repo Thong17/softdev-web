@@ -16,7 +16,8 @@ import useLanguage from 'hooks/useLanguage'
 
 export interface ITableColumn<Column> {
   id: Column
-  label: string
+  // A string is translated when it's a language key; a node (e.g. a checkbox) shows as is
+  label: string | React.ReactNode
   minWidth?: number
   maxWidth?: number
   align?: 'left' | 'right' | 'center'
@@ -108,7 +109,7 @@ export const StickyTable = ({
                     key={column.id}
                     align={column.align}
                   >
-                    {language[column.label] || column.label}
+                    {typeof column.label === 'string' ? (language[column.label] || column.label) : column.label}
                   </TableCell>
                 ))}
               </TableRow>

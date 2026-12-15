@@ -639,6 +639,14 @@ export const languages = {
     OWING: 'Owing',
     OWING_ONLY: 'Owing only',
     TIERS: 'Tiers',
+    // Customer bulk edit
+    BULK_EDIT: 'Bulk edit',
+    SET_FOR_SELECTED: 'Set for selected',
+    APPLY: 'Apply',
+    SHOW_CHANGED: 'Changed only',
+    DISCARD: 'Discard',
+    DISCARD_CHANGES_TITLE: 'Discard changes?',
+    AUTO_TIER: 'Auto',
     // Stock page and code scanner
     HISTORY: 'History',
     ADD_STOCK: 'Add Stock',
@@ -1354,6 +1362,14 @@ export const languages = {
     OWING: 'ជំពាក់',
     OWING_ONLY: 'តែអ្នកជំពាក់',
     TIERS: 'ថ្នាក់',
+    // Customer bulk edit
+    BULK_EDIT: 'កែច្រើនក្នុងពេលតែមួយ',
+    SET_FOR_SELECTED: 'កំណត់សម្រាប់អ្នកដែលបានជ្រើស',
+    APPLY: 'អនុវត្ត',
+    SHOW_CHANGED: 'តែអ្វីដែលបានកែ',
+    DISCARD: 'បោះចោល',
+    DISCARD_CHANGES_TITLE: 'បោះចោលការកែប្រែ?',
+    AUTO_TIER: 'ស្វ័យប្រវត្តិ',
     // Stock page and code scanner
     HISTORY: 'ប្រវត្តិ',
     ADD_STOCK: 'បន្ថែមស្តុក',

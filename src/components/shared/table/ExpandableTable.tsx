@@ -107,7 +107,7 @@ export const ExpandableTable = ({
                     key={column.id}
                     align={column.align}
                   >
-                    {language[column.label] || column.label}
+                    {typeof column.label === 'string' ? (language[column.label] || column.label) : column.label}
                   </TableCell>
                 ))}
               </TableRow>

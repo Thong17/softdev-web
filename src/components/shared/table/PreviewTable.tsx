@@ -41,7 +41,7 @@ export const PreviewTable = ({
                   key={column.id}
                   align={column.align}
                 >
-                  {language[column.label]}
+                  {typeof column.label === 'string' ? language[column.label] : column.label}
                 </TableCell>
               ))}
             </TableRow>
